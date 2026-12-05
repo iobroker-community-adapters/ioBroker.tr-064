@@ -1,4 +1,7 @@
 # Older changes
+## 5.3.0 (2026-10-23)
+* (GermanBluefox) New widget "Guest Wi-Fi QR code" for vis-2 and `ioBroker.devices`: the QR code of the guest WLAN on the tile, in a dialog after a click or in a dialog after a PIN
+
 ## 5.2.6 (2026-10-22)
 * (GermanBluefox) Widget "FRITZ!Box Person": the comings and goings can be exported as a CSV file for Excel (#763)
 
