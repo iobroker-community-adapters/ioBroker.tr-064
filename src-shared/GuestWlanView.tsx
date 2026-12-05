@@ -5,7 +5,8 @@
  * its texts by `t`. The code is always black on white - most phone cameras do not read an
  * inverted code, so the dark theme gets a white card with the code.
  */
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 
 import { alpha, Box, CircularProgress, useTheme } from '@mui/material';
 import { WifiOff as IconWifiOff } from '@mui/icons-material';

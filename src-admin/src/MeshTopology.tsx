@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 
 // important to import from the package and not from some children
 import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from '@iobroker/json-config';
