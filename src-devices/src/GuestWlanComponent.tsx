@@ -28,7 +28,6 @@ import type {
     TypographyProps,
 } from '@mui/material';
 import type { ConfigItemPanel, ConfigItemTabs } from '@iobroker/dm-utils';
-import type { ConfigItemPanel as JsonConfigItemPanel } from '@iobroker/json-config';
 import type { I18n as I18nType } from '@iobroker/gui-components';
 
 import { alpha, belowHostButtons, SIZE_OPTIONS, stop, tileRootStyle, type Size } from './tileUtils';
@@ -168,7 +167,7 @@ export class GuestWlanComponent extends WidgetGeneric<GuestWlanComponentState, G
     }
 
     static override getConfigSchema(): { name: string; schema: ConfigItemPanel | ConfigItemTabs } {
-        const schema: JsonConfigItemPanel = {
+        const schema: ConfigItemPanel = {
             type: 'panel',
             items: {
                 // replaces the size of the host, which has no 2x2

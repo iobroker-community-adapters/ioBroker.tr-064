@@ -4,6 +4,18 @@
 require('tsx/cjs');
 
 const assert = require('node:assert');
+const Module = require('node:module');
+
+// src/lib/tr064.ts imports @iobroker/adapter-core, which ends the process with code 10 ("Cannot find js-controller")
+// when no js-controller is installed - like in the step "Run unit tests" of the CI, which runs before the integration
+// test installs one. The answering machine does not need it.
+const adapterCoreId = require.resolve('@iobroker/adapter-core');
+const adapterCoreStub = new Module(adapterCoreId);
+adapterCoreStub.filename = adapterCoreId;
+adapterCoreStub.loaded = true;
+adapterCoreStub.exports = { getAbsoluteDefaultDataDir: () => '' };
+require.cache[adapterCoreId] = adapterCoreStub;
+
 const { isOn } = require('../src/lib/utils');
 const { TR064Client } = require('../src/lib/tr064');
 

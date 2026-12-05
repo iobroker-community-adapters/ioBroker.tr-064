@@ -27,10 +27,9 @@ import type {
     Theme,
     TypographyProps,
 } from '@mui/material';
-// `WidgetGeneric.getConfigSchema()` declares its return with the types of dm-utils, the schema is
-// written against the types of json-config (dm-utils uses the same ones).
+// The schema uses the types of dm-utils, which declares the return of `WidgetGeneric.getConfigSchema()`: its
+// copy of the json-config types can be older than json-config (10.1.27 added `ConfigItemDiskSelector`).
 import type { ConfigItemPanel, ConfigItemTabs } from '@iobroker/dm-utils';
-import type { ConfigItemPanel as JsonConfigItemPanel } from '@iobroker/json-config';
 import type { I18n as I18nType, IconProps } from '@iobroker/gui-components';
 
 import {
@@ -223,7 +222,7 @@ export class PersonComponent extends WidgetGeneric<PersonComponentState, PersonS
     }
 
     static override getConfigSchema(): { name: string; schema: ConfigItemPanel | ConfigItemTabs } {
-        const schema: JsonConfigItemPanel = {
+        const schema: ConfigItemPanel = {
             type: 'panel',
             items: {
                 // replaces the size of the host, which has no 2x2

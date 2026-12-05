@@ -9,7 +9,7 @@
  * Only names which are listed in `src-devices/src/bridge/mui-icons.ts` may be imported here:
  * ioBroker.devices does not share `@mui/icons-material`, the bridge hands over the host's module.
  */
-import React from 'react';
+import type React from 'react';
 
 import {
     AcUnit,

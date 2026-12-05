@@ -5,7 +5,8 @@
  * It fills the width of its container: the tree layout if it fits, otherwise a stack of indented
  * cards, so it works from a phone (~280 px) up to a desktop without horizontal scrolling.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
     Alert,
