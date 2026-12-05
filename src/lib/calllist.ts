@@ -25,6 +25,10 @@ const SYMS: Record<number, string> = {
     10: 'x' /* red */, // rejected, completed
     11: '<' /* green */, // currently running (9 and 11)
 };
+/** Milliseconds to wait for the call list, a box with a long list needs more than 10 seconds (issue #813) */
+const CALL_LIST_TIMEOUT = 30_000;
+/** Failed reads of the call list in a row after which a warning is logged */
+const CALL_LIST_FAILURES_WARN = 3;
 
 /** Channel below which the call lists are created */
 export const ROOT = 'calllists';
@@ -211,6 +215,10 @@ export class CallLists {
 
     readonly #adapter: Tr064Adapter;
     readonly #html: HtmlTemplate;
+    /** failed reads of the call list in a row */
+    #failures = 0;
+    /** a read of the call list is running */
+    #reading = false;
 
     /**
      * @param adapter the adapter instance
@@ -247,6 +255,27 @@ export class CallLists {
 
     public set htmlTemplate(value: ioBroker.StateValue) {
         this.#html.set(value);
+    }
+
+    /** A read of the call list is running. An accessor, so it is not written into the `meta` object */
+    public get reading(): boolean {
+        return this.#reading;
+    }
+
+    public set reading(value: boolean) {
+        this.#reading = value;
+    }
+
+    /** Counts a failed read of the call list and returns the number of failed reads in a row */
+    public readFailed(): number {
+        return ++this.#failures;
+    }
+
+    /** Resets the counter after a successful read and returns the number of failed reads before */
+    public readSucceeded(): number {
+        const failures = this.#failures;
+        this.#failures = 0;
+        return failures;
     }
 
     /**
@@ -412,13 +441,16 @@ export function refresh(
     const callLists = systemData.native.callLists;
     const url = data?.NewCallListURL;
 
-    if (err || !callLists || !url || url.startsWith('https:')) {
+    // the previous read is still running (a slow box), it is not started a second time
+    if (err || !callLists || !url || url.startsWith('https:') || callLists.reading) {
         done?.();
         return;
     }
+    callLists.reading = true;
 
     const stored = JSON.stringify(callLists);
     const finish = (): void => {
+        callLists.reading = false;
         callLists.forEach(cb);
         // the list is read every minute, the object is only written if something changed
         if (JSON.stringify(callLists) !== stored) {
@@ -429,19 +461,34 @@ export function refresh(
 
     const read = (params: string, onRead: (calls: CallEntry[], timestamp: number) => void): void => {
         adapter.log.debug(`Request Calllist JSON: url = ${redactUrl(url + params)}`);
-        getXml<CallListXml>(url + params, (httpErr, json) => {
-            if (httpErr || !json?.root) {
-                adapter.log.warn(
-                    `Cannot read the call list: ${httpErr ? httpErr.message : 'no call list in the answer'}`,
-                );
-                done?.();
-                return;
-            }
-            // the calls contain phone numbers and names
-            adapter.log.debug('Calllist received');
-            adapter.log.silly(`Result Calllist JSON: ${JSON.stringify(json)}`);
-            onRead(getCalls(json), ~~Number(json.root.timestamp));
-        });
+        getXml<CallListXml>(
+            url + params,
+            (httpErr, json) => {
+                if (httpErr || !json?.root) {
+                    callLists.reading = false;
+                    const failures = callLists.readFailed();
+                    const reason = httpErr ? httpErr.message : 'no call list in the answer';
+                    // a slow box misses a read now and then, only a failure several times in a row is reported
+                    if (failures === CALL_LIST_FAILURES_WARN) {
+                        adapter.log.warn(
+                            `Cannot read the call list: ${reason}. The FRITZ!Box did not deliver it ${failures} times in a row`,
+                        );
+                    } else {
+                        adapter.log.debug(`Cannot read the call list: ${reason} (${failures} times in a row)`);
+                    }
+                    done?.();
+                    return;
+                }
+                if (callLists.readSucceeded() >= CALL_LIST_FAILURES_WARN) {
+                    adapter.log.info('The call list is read again');
+                }
+                // the calls contain phone numbers and names
+                adapter.log.debug('Calllist received');
+                adapter.log.silly(`Result Calllist JSON: ${JSON.stringify(json)}`);
+                onRead(getCalls(json), ~~Number(json.root.timestamp));
+            },
+            CALL_LIST_TIMEOUT,
+        );
     };
 
     const rebuild = (reason: string): void => {
