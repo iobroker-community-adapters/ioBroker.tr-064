@@ -237,6 +237,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Fixed: writing `<index>,0` (or `false`, `off`) into `states.ab` switches the answering machine off instead of on
 * (@GermanBluefox) Fixed: after a restart the answering machine selected in `states.abIndex` is used again instead of the first one
+* (@GermanBluefox) The call list is given 30 seconds to download and a slow FRITZ!Box only causes a warning after several failed reads in a row (#813)
 
 ### 5.5.0 (2026-11-19)
 * (@GermanBluefox) Added the short form of the web component manifests (tag, name, icon, size) to `common.webComponents`, so that hosts like Aura can list the components before the adapter is installed; the build writes it with `iob-web-components sync-io-package`

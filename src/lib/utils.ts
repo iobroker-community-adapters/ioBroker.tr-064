@@ -392,8 +392,14 @@ export function getJson<T>(url: string, cb: (err: Error | null, json?: T) => voi
     request.end();
 }
 
-/** Reads an XML file of the box by `http` and converts it into JSON. `cb` is called exactly once */
-export function getXml<T>(url: string, cb: (err: Error | null, json?: T) => void): void {
+/**
+ * Reads an XML file of the box by `http` and converts it into JSON. `cb` is called exactly once
+ *
+ * @param url the URL of the file
+ * @param cb called with the error or the converted file
+ * @param timeout milliseconds to wait for an answer
+ */
+export function getXml<T>(url: string, cb: (err: Error | null, json?: T) => void, timeout = HTTP_TIMEOUT): void {
     let finished = false;
     const finish = (err: Error | null, json?: T): void => {
         if (!finished) {
@@ -407,7 +413,7 @@ export function getXml<T>(url: string, cb: (err: Error | null, json?: T) => void
         response.on('data', d => (data += d));
         response.on('end', () => parseXml<T>(data, finish));
     });
-    request.setTimeout(HTTP_TIMEOUT, () => request.destroy(new Error(`no answer within ${HTTP_TIMEOUT} ms`)));
+    request.setTimeout(timeout, () => request.destroy(new Error(`no answer within ${timeout} ms`)));
     request.on('error', err => finish(err));
     request.end();
 }
