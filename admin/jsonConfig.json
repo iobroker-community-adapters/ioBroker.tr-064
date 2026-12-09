@@ -40,9 +40,21 @@
                     "lg": 2,
                     "xl": 2
                 },
+                "credentialId": {
+                    "type": "credential",
+                    "label": "Credential",
+                    "help": "tooltip_credential",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
                 "user": {
                     "type": "text",
                     "label": "User",
+                    "hidden": "!!data.credentialId",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -53,6 +65,7 @@
                 "password": {
                     "type": "password",
                     "label": "Password",
+                    "hidden": "!!data.credentialId",
                     "encrypted": true,
                     "visible": true,
                     "xs": 12,

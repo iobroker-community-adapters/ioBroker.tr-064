@@ -8,7 +8,13 @@ declare global {
         interface AdapterConfig {
             /** IP address or host name of the Fritz!Box */
             iporhost: string;
-            /** User of the Fritz!Box */
+            /**
+             * ID of a credential of the central credential storage (admin "Settings -> Credentials"),
+             * e.g. `system.credentials.fritzbox`. If set, its login and password are used instead of
+             * `user` and `password`. Empty for instances which do not use it
+             */
+            credentialId: string;
+            /** User of the Fritz!Box (only used without `credentialId`) */
             user: string;
             /** Password of the user, encrypted with the system secret */
             password: string;

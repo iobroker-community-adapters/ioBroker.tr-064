@@ -376,6 +376,7 @@
   ],
   "native": {
     "iporhost": "fritz.box",
+    "credentialId": "",
     "user": "",
     "password": "",
     "pollingInterval": 10,
