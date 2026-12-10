@@ -274,7 +274,7 @@ export class CallMonitor {
         this.adapter.log.silly(`New Call data ${name}: ${JSON.stringify(message)}`);
         if (message.extension !== undefined && !Number.isNaN(message.extension)) {
             // the name is learned from the call lists, the call monitor only reports the port
-            message.device = this.adapter.systemData.native.callLists?.ports[String(message.extension)] ?? '';
+            message.device = this.adapter.systemData.native.callLists?.ports?.[String(message.extension)] ?? '';
         }
         dev.setChannel('', '');
         dev.set('ringing', name === 'inbound');
