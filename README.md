@@ -234,6 +234,9 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@EvilEls) Fixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)
+
 ### 5.5.1 (2026-12-05)
 * (@GermanBluefox) Fixed: writing `<index>,0` (or `false`, `off`) into `states.ab` switches the answering machine off instead of on
 * (@GermanBluefox) Fixed: after a restart the answering machine selected in `states.abIndex` is used again instead of the first one
