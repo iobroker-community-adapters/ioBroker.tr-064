@@ -103,6 +103,7 @@ Everything which must **not** end up in the database is a `#` private field (`#a
 - The call lists exist in two spellings: `generateJSON`/`generateHTML` (before 4.x) and `generateJson`/`generateHtml` (current admin). `normalizeConfig()` in `src/lib/calllist.ts` converts the old one; both may occur in existing installations.
 - `config.ip` is an attribute of very old instances and is still preferred over `iporhost` (`config.ip || config.iporhost`).
 - The password is encrypted with the legacy XOR scheme of ioBroker (`encrypted: true` in `jsonConfig.json`) and decrypted in `onReady()` with `this.decrypt()`. Do not switch to `encryptedNative` — that would devalue the stored passwords of all existing instances.
+- `credentialId` (issue #819) selects a credential of the central credential storage of the admin (`system.credentials.<name>`, jsonConfig component `credential`). If it is set, `useCredential()` in `src/main.ts` reads `login`/`password` with `Credentials.getCredentials()` of adapter-core (which decrypts them) and overwrites `config.user`/`config.password` - the legacy decryption and its check for control characters are skipped. `Credentials.subscribeCredentials()` restarts the instance when the credential changes or is deleted; it adds its own `objectChange` listener. An empty `credentialId` keeps the old fields, so existing instances are unchanged.
 
 ### Admin
 

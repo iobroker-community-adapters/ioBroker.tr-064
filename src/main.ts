@@ -152,6 +152,8 @@ export class Tr064Adapter extends utils.Adapter {
     /** Keys of the events of the last reading of the event log, and the time of its newest event */
     private deviceLogKeys: Set<string> | null = null;
     private deviceLogNewest = '';
+    /** Stops watching the credential of `config.credentialId` */
+    private unsubscribeCredential: (() => Promise<void>) | null = null;
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'tr-064' });
@@ -168,6 +170,11 @@ export class Tr064Adapter extends utils.Adapter {
         this.devices = new Devices(this);
 
         void this.getForeignObject('system.config', (_err, systemConfig) => {
+            if (this.config.credentialId) {
+                void this.useCredential(this.config.credentialId);
+                return;
+            }
+
             if (
                 this.config.password &&
                 (!this.supportsFeature || !this.supportsFeature('ADAPTER_AUTO_DECRYPT_NATIVE'))
@@ -188,8 +195,45 @@ export class Tr064Adapter extends utils.Adapter {
         });
     }
 
+    /**
+     * Takes user and password from the central credential storage of the admin ("Settings ->
+     * Credentials") instead of the instance configuration, and restarts the instance when the
+     * credential is changed or deleted (issue #819)
+     */
+    private async useCredential(id: string): Promise<void> {
+        try {
+            const credential = await utils.Credentials.getCredentials<utils.Credentials.LoginPasswordCredentials>(
+                this,
+                id,
+            );
+            this.config.user = credential.values.login ?? '';
+            this.config.password = credential.values.password ?? '';
+            this.unsubscribeCredential = await utils.Credentials.subscribeCredentials(this, id, (_id, changed) => {
+                this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
+                this.restart();
+            });
+        } catch (err) {
+            this.log.error(
+                `Cannot read the credential "${id}": ${errorText(err).replace(/\.+$/, '')}. Select another credential in the tab "Options" or clear the field to use user and password of the instance. Stopping`,
+            );
+            return;
+        }
+
+        if (!this.config.password) {
+            this.log.error(
+                `The credential "${id}" has no password. Select a credential with login and password. Stopping`,
+            );
+            return;
+        }
+
+        this.log.debug(`Using user and password of the credential "${id}"`);
+        void this.main();
+    }
+
     private onUnload(callback: () => void): void {
         try {
+            void this.unsubscribeCredential?.();
+            this.unsubscribeCredential = null;
             if (this.pollingTimer) {
                 this.clearTimeout(this.pollingTimer);
                 this.pollingTimer = null;
@@ -1377,8 +1421,11 @@ export class Tr064Adapter extends utils.Adapter {
             if (typeof err === 'object' && (err as LoginError).loginRejected) {
                 // a restart of the box does not help here (issue #527)
                 this.log.error('~~ The FritzBox refused the login.');
+                const where = this.config.credentialId
+                    ? `of the credential "${this.config.credentialId}" (admin "Settings -> Credentials")`
+                    : 'in the tab "Options"';
                 this.log.error(
-                    '~~ Check user and password in the tab "Options" and that the user has at least one right in the FritzBox.',
+                    `~~ Check user and password ${where} and that the user has at least one right in the FritzBox.`,
                 );
                 this.log.error('~~ After wrong logins the FritzBox blocks further logins for a while.');
             } else {

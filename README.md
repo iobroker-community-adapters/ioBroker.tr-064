@@ -29,6 +29,8 @@ The adapter is based on the [FRITZ! interface documentation](https://fritz.com/p
 - Switch on the access for applications on the "Network" tab. In the German user interface, the path is: `Netzwerk` -> `Heimnetzfreigaben` -> `Zugriff für Anwendungen` -> `aktiviert`.
 - If you want to use the `ring` function, you must configure additional settings. See the section [ring (dial a number)](#ring-dial-a-number).
 
+User and password can also come from the central credential storage of the admin (`Settings` -> `Credentials`): select the credential in the field "Credential" of the tab "Options". It needs the form "login and password". User and password of the instance are then not used. When the credential is changed or deleted, the instance restarts.
+
 ## Features
 
 ### Simple states and functions
@@ -235,6 +237,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Brainbug01) Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)
 * (@EvilEls) Fixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)
 
 ### 5.5.1 (2026-12-05)
