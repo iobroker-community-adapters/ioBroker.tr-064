@@ -1,7 +1,7 @@
 {
     "name": "iobroker.tr-064-widgets",
     "private": true,
-    "version": "5.5.1",
+    "version": "5.6.0",
     "type": "module",
     "dependencies": {
         "@iobroker/types-vis-2": "~2.20.18",

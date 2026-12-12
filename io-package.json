@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "tr-064",
-    "version": "5.5.1",
+    "version": "5.6.0",
     "news": {
+      "5.6.0": {
+        "en": "Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)\nFixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)\nUpdated packages (`@iobroker/types` 8.0, `@iobroker/gui-components` 10.4.14, `@module-federation/vite` 1.26, vite 8.4.2, `@types/node` 22.20.8)",
+        "de": "Hinzugefügt: Benutzer und Passwort sind im Admin-Speicher wählbar (`Settings` -> `Credentials`) (#819)\nBehoben: Bei ausgeschalteten Anruflisten stürzte der Adapter ab, wenn ältere Anruflisten keine Ports hatten (#821)\nAktualisierte Pakete (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, `@module -federation/vite` 1.26, vite 8.4.2,` @types /node `22.20.8)",
+        "ru": "Добавлено: пользователя и пароль можно выбрать из центрального хранилища учетных данных администратора (`Настройки -> `Учетные данные`) (#819)\nИсправлено: при выключенных списках вызовов вызов монитора вызовов приводил к сбою адаптера, когда в сохраненных списках вызовов старой версии не было портов (#821)\nОбновленные пакеты (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, `@module -федерация/vite` 1.26, vite 8.4.2,` @types /узел `22.20.8)",
+        "pt": "Adicionado: usuário e senha podem ser selecionados no repositório central do admin (`Settings` -> `Credentials`) (#819)\nCorrigido: com as listas de chamadas desligadas, o monitor de chamadas travava o adaptador sem portas (#821)\nPacotes atualizados (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, `@module -federation/vite` 1.26, vite 8.4.2,` @types /node `22.20.8)",
+        "nl": "Toegevoegd: gebruiker en wachtwoord kunnen worden geselecteerd in de centrale opslag van inloggegevens van de beheerder (`Instellingen` -> `Credentials`) (#819)\nOpgelost: toen de oproeplijsten waren uitgeschakeld, crashte een oproep van de oproepmonitor de adapter toen de opgeslagen oproeplijsten van een oudere versie geen poorten hadden (#821)\nBijgewerkte pakketten (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, `@module -federation/vite` 1.26, vite 8.4.2,` @types /node `22.20.8)",
+        "fr": "Ajouté : l'utilisateur et le mot de passe peuvent être sélectionnés depuis le stockage central de l'administrateur (`Settings` -> `Credentials`) (#819)\nCorrigé : les listes d'appels étant désactivées, un appel du moniteur d'appels bloquait l'adaptateur alors que les anciennes listes n'avaient pas de port (#821)\nPaquets mis à jour (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, @module -federation/vite` 1.26, vite 8.4.2, `@types /node` 22.20.8)",
+        "it": "Aggiunto: utente e password selezionabili dalla memoria centrale dell'amministratore (`Settings` -> `Credenziali`) (#819)\nRisolto: con gli elenchi delle chiamate disattivati, una chiamata del Call Monitor bloccava l'adattatore senza porte (#821)\nPacchetti aggiornati (@iobroker /types 8.0, @iobroker /gui-components 10.4.14, @module -federation/vite` 1.26, vite 8.4.2, `@types /node` 22.20.8)",
+        "es": "Añadido: el usuario y la contraseña se pueden seleccionar en la memoria central del administrador (`Ajustes` -> `Credenciales`) (#819)\nSolucionado: con las listas de llamadas apagadas, una llamada del monitor bloqueaba el adaptador cuando las listas de llamadas antiguas no tenían puertos (#821)\nPaquetes actualizados (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, @module -federation/vite` 1.26, vite 8.4.2, @types /node `22.20.8)",
+        "pl": "Dodano: użytkownik i hasło można wybrać z centralnego magazynu poświadczeń administratora (`Ustawienia` -> `Poświadczenia`) (#819)\nNaprawiono: przy wyłączonych listach połączeń wywołanie monitora połączeń zawiesiło adapter, gdy zapisane listy połączeń starszej wersji nie miały portów (#821)\nZaktualizowane pakiety (`@iobroker /typy` 8.0, `@iobroker /gui-components` 10.4.14, `@module -federation/vite` 1.26, vite 8.4.2,` @types /node `22.20.8)",
+        "uk": "Додано: користувача та пароль можна вибрати з центрального сховища облікових даних адміністратора (`Settings` -> `Credentials`) (#819)\nВиправлено: при вимкненому списку викликів виклик монітора виклику виклику розбив адаптер, коли збережені списки викликів старої версії не мали портів (#821)\nОновлені пакунки (`@iobroker /типи` 8.0, `@iobroker /gui-компоненти` 10.4.14, `@module -федерація/віте` 1.26, віт 8.4.2, `@types /вузол` 22.20.8)",
+        "zh-cn": "新增：可以从管理员的中央凭证存储中选择用户名和密码（“设置”-> “凭证”）(#819)\n修复：关闭通话列表后，当存储的旧版本呼叫列表没有端口时，呼叫监视器的呼叫使适配器崩溃 (#821)\n更新的软件包（`@iobroker /types` 8.0、`@iobroker /gui-components` 10.4.14、`@module-federation/vite` 1.26、vite 8.4.2、` @types /node `22.20.8）"
+      },
       "5.5.1": {
         "en": "Fixed: writing `<index>,0` (or `false`, `off`) into `states.ab` switches the answering machine off instead of on\nFixed: after a restart the answering machine selected in `states.abIndex` is used again instead of the first one\nThe call list is given 30 seconds to download and a slow FRITZ!Box only causes a warning after several failed reads in a row (#813)\nUpdated packages (`@iobroker/testing` 6.3.4, MUI 9.6, vite 8.4, `@iobroker/web-components` 0.8) and fixed the unit tests in the CI, which stopped with \"Cannot find js-controller\"",
         "de": "Behoben: <index>`,0` (oder `false`, `off`) in `states.ab` zu schreiben, schaltet den Anrufbeantworter aus statt an\nBehoben: Nach einem Neustart wird der in `states.abIndex` gewählte Anrufbeantworter wieder benutzt\nLaden Sie die Anrufliste 30 Sekunden lang und FRITZ! Box warnt erst nach mehreren Lesefehlungen hintereinander (#813)\nPakete aktualisiert (`@iobroker /testing` 6.3.4, MUI 9.6, Vite 8.4, `@iobroker /web-components` 0.8) und Unit-Tests im CI behoben, die mit „Cannot find js-controller“ aufhörten",
@@ -80,19 +93,6 @@
         "pl": "Nowy widget „Guest Wi-Fi QR code” dla vis-2 i `IOBroker.devices`: kod QR gościnnej sieci WLAN na kafelku, w oknie dialogowym po kliknięciu lub w oknie dialogowym po PIN",
         "uk": "Новий віджет «Гостьовий Wi-Fi QR-код» для vis-2 та `ioBroker.devices`: QR-код гостьової WLAN на плитці, у діалоговому вікні після натискання або в діалоговому вікні після PIN-коду",
         "zh-cn": "vis-2 和 `iobroker.devices` 的新插件 “访客 Wi-Fi 二维码”：图块上访客 WLAN 的二维码、点击后的对话框或密码 PIN 后的对话框中的访客 WLAN 二维码"
-      },
-      "5.2.6": {
-        "en": "Widget \"FRITZ!Box Person\": the comings and goings can be exported as a CSV file for Excel (#763)",
-        "de": "Widget „FRITZ! Box Person“: Alles kann als CSV-Datei für Excel exportiert werden (#763)",
-        "ru": "Виджет «FRITZ! Box Person»: все, что происходит, можно экспортировать в виде CSV-файла для Excel (#763)",
-        "pt": "Widget FRITZ! Box Person”: as idas e vindas podem ser exportadas em CSV para Excel (#763)",
-        "nl": "Widget „FRITZ! Box Person”: het reilen en zeilen kan worden geëxporteerd als een CSV-bestand voor Excel (#763)",
-        "fr": "Widget « FRITZ ! Box Person » : les allées et venues peuvent être exportées au format CSV pour Excel (#763)",
-        "it": "Widget FRITZ! Box Person»: l'andirivieni è esportabile in formato CSV per Excel (#763)",
-        "es": "Widget «FRITZ! Box Person»: las idas y venidas se pueden exportar como un archivo CSV para Excel (#763)",
-        "pl": "Widżet „FRITZ! Box Person”: przyjścia i wyjścia można wyeksportować jako plik CSV dla programu Excel (#763)",
-        "uk": "Віджет «ФРІЦ! Box Person»: приїзди та під'їзди можна експортувати як файл CSV для Excel (#763)",
-        "zh-cn": "小工具 “FRITZ！Box Person”：来来往可以导出为 Excel 的 CSV 文件 (#763)"
       }
     },
     "titleLang": {
