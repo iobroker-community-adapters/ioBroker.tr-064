@@ -9,26 +9,26 @@
       "virtual:mf:__mfe_internal__DevicesWidgetTr064Set__mf_owner__258928130041579__prebuild___mf_0_iobroker_mf_1_dm_mf_2_widgets__prebuild__.js"
     ]
   },
-  "_dist-BcBmZfFV.js": {
-    "file": "assets/dist-BcBmZfFV.js",
+  "_dist-CeE3Z_Z_.js": {
+    "file": "assets/dist-CeE3Z_Z_.js",
     "name": "dist",
     "imports": [
-      "_utils-BALxj9Ef.js"
+      "_utils-Bb7seFtv.js"
     ]
   },
-  "_helpers-glOtPILy.js": {
-    "file": "assets/helpers-glOtPILy.js",
+  "_helpers-Btvx4yGh.js": {
+    "file": "assets/helpers-Btvx4yGh.js",
     "name": "helpers",
     "imports": [
-      "_utils-BALxj9Ef.js"
+      "_utils-Bb7seFtv.js"
     ]
   },
   "_react-lQALcOAi.js": {
     "file": "assets/react-lQALcOAi.js",
     "name": "react"
   },
-  "_utils-BALxj9Ef.js": {
-    "file": "assets/utils-BALxj9Ef.js",
+  "_utils-Bb7seFtv.js": {
+    "file": "assets/utils-Bb7seFtv.js",
     "name": "utils"
   },
   "_vite-preload-helper-nldAWQd6.js": {
@@ -36,7 +36,7 @@
     "name": "vite-preload-helper"
   },
   "src/Components.tsx": {
-    "file": "assets/Components-4emc2mJu.js",
+    "file": "assets/Components-B7eF1tqO.js",
     "name": "Components",
     "src": "src/Components.tsx",
     "isEntry": true,
@@ -46,7 +46,7 @@
     ]
   },
   "src/no-page.ts": {
-    "file": "assets/no-page-DDRAeM2_.js",
+    "file": "assets/no-page-CvrzErl6.js",
     "name": "no-page",
     "src": "src/no-page.ts",
     "isEntry": true,
@@ -76,8 +76,8 @@
     "name": "remoteEntry",
     "src": "virtual:mf-REMOTE_ENTRY_ID:__mfe_internal__DevicesWidgetTr064Set__customDevices_js",
     "imports": [
-      "_dist-BcBmZfFV.js",
-      "_helpers-glOtPILy.js",
+      "_dist-CeE3Z_Z_.js",
+      "_helpers-Btvx4yGh.js",
       "_vite-preload-helper-nldAWQd6.js"
     ],
     "dynamicImports": [
@@ -87,12 +87,12 @@
     ]
   },
   "virtual:mf-localSharedImportMap:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1": {
-    "file": "assets/_virtual_mf-localSharedImportMap___mfe_internal__DevicesWidgetTr064Set__mf_owner__1-BSBMKuB1.js",
+    "file": "assets/_virtual_mf-localSharedImportMap___mfe_internal__DevicesWidgetTr064Set__mf_owner__1-Bbg18KcD.js",
     "name": "_virtual_mf-localSharedImportMap___mfe_internal__DevicesWidgetTr064Set__mf_owner__1",
     "src": "virtual:mf-localSharedImportMap:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1",
     "isDynamicEntry": true,
     "imports": [
-      "_dist-BcBmZfFV.js",
+      "_dist-CeE3Z_Z_.js",
       "_vite-preload-helper-nldAWQd6.js"
     ],
     "dynamicImports": [
@@ -100,11 +100,11 @@
     ]
   },
   "virtual:mf:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js": {
-    "file": "assets/hostInit-mmjkIdZ1.js",
+    "file": "assets/hostInit-DbfeEgVs.js",
     "name": "hostInit",
     "src": "virtual:mf:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js",
     "imports": [
-      "_helpers-glOtPILy.js",
+      "_helpers-Btvx4yGh.js",
       "_vite-preload-helper-nldAWQd6.js"
     ],
     "dynamicImports": [
@@ -113,7 +113,7 @@
     ]
   },
   "virtual:mf:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1__P_S__pendingShares__P_S__.js": {
-    "file": "assets/pendingShares-DoVgigtp.js",
+    "file": "assets/pendingShares-Baj-PZxo.js",
     "name": "pendingShares",
     "src": "virtual:mf:__mfe_internal__DevicesWidgetTr064Set__mf_owner__1__P_S__pendingShares__P_S__.js",
     "imports": [
