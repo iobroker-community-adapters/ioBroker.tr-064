@@ -4,15 +4,15 @@
     "version": "5.5.1",
     "type": "module",
     "dependencies": {
-        "@iobroker/types-vis-2": "~2.20.15",
-        "@module-federation/vite": "^1.25.3",
+        "@iobroker/types-vis-2": "~2.20.18",
+        "@module-federation/vite": "^1.26.0",
         "@vitejs/plugin-react": "^6.3.1"
     },
     "devDependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
         "@iobroker/eslint-config": "^2.3.4",
-        "@iobroker/types": "^7.2.5",
+        "@iobroker/types": "^8.0.0",
         "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.6.0",
         "@types/react": "^19.3.3",
@@ -20,7 +20,7 @@
         "qrcode-generator": "^2.0.4",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "vite": "^8.4.1"
+        "vite": "^8.4.2"
     },
     "scripts": {
         "prestart": "tsx ../tasks.ts --sync",
