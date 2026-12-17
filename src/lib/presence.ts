@@ -10,6 +10,7 @@
  *   (the active devices) and `history` (the last comings and goings as JSON, newest first)
  * - `presence.groups.<group>` and `presence` itself: `present` (anybody), `allPresent`,
  *   `presentCount`/`absentCount`, `presentNames`/`absentNames` and `json`
+ * - `presence.presentNamesAll`: the present persons and the active guest devices
  * - `presence.guests` (devices of the guest network) and `presence.unknown` (active devices which
  *   are neither in the tab "Devices" nor in "Persons"): `present`, `count`, `names`, `json`
  *
@@ -137,6 +138,8 @@ export class Presence {
     private readonly unknownNamesLogged = new Set<string>();
     /** `init()` is through: the objects exist and the stored values are taken over */
     private initialized = false;
+    /** names of the active guest devices, sorted - kept while there is no complete host list */
+    private guestNames: string[] = [];
     private readonly delayMs: number;
     private readonly historyLength: number;
 
@@ -232,6 +235,12 @@ export class Presence {
                 channel(person.channel, person.name, { person: person.name, group: person.group });
                 states(person.channel, PERSON_STATES);
             }
+        }
+        if (this.persons.length || this.adapter.config.presenceGuests) {
+            // only in `presence`, not in the groups
+            states(CHANNEL_PRESENCE, {
+                presentNamesAll: { name: 'Present persons and guests', type: 'string', role: 'text', def: '' },
+            });
         }
         if (this.groups.size) {
             folder(`${CHANNEL_PRESENCE}.groups`, 'Groups');
@@ -456,10 +465,9 @@ export class Presence {
         if (complete) {
             const active = hosts.filter(host => isActive(host));
             if (this.adapter.config.presenceGuests) {
-                await this.writeHosts(
-                    `${CHANNEL_PRESENCE}.guests`,
-                    active.filter(host => !!~~Number(host['NewX_AVM-DE_Guest'])),
-                );
+                const guests = active.filter(host => !!~~Number(host['NewX_AVM-DE_Guest']));
+                this.guestNames = guests.map(host => hostInfo(host).name).sort((a, b) => a.localeCompare(b));
+                await this.writeHosts(`${CHANNEL_PRESENCE}.guests`, guests);
             }
             if (this.adapter.config.presenceUnknown) {
                 const knownIps = new Set(this.persons.flatMap(person => person.ips));
@@ -481,6 +489,14 @@ export class Presence {
                     ),
                 );
             }
+        }
+
+        if (this.persons.length || this.adapter.config.presenceGuests) {
+            const names = new Set([
+                ...this.persons.filter(person => person.present).map(person => person.name),
+                ...this.guestNames,
+            ]);
+            await this.write(`${CHANNEL_PRESENCE}.presentNamesAll`, [...names].join(', '));
         }
     }
 
