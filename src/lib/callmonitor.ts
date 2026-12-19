@@ -51,6 +51,14 @@ export class CallMonitor {
     /** The refusal was logged - it is logged once per outage */
     private refusedLogged = false;
 
+    /**
+     * The box refuses port 1012 and the call monitor was never connected since the start: it is not enabled in the
+     * box (`#96*5*`). A refusal after a connection means that the box restarts (for the system health).
+     */
+    public get portClosed(): boolean {
+        return this.refusedLogged && !this.connectedOnce;
+    }
+
     public constructor(adapter: Tr064Adapter, devices: Devices, phonebook: Phonebook) {
         this.adapter = adapter;
         this.devices = devices;

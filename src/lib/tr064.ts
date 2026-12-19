@@ -128,6 +128,20 @@ export class TR064Client extends TR064 {
     public wlan60: WlanFunctions | undefined = undefined;
     public wlanGuest: WlanFunctions = {};
 
+    /**
+     * The user has no right "FRITZ!Box Settings": `DeviceInfo:1 GetInfo` was refused after the login check worked, and
+     * the rights of `X_AVM-DE_GetCurrentUser` do not contain it (for the system health)
+     */
+    public settingsRightMissing = false;
+    /** The box does not offer its IGD device - "Transmit status information over UPnP" is off (for the system health) */
+    public upnpStatusOff = false;
+    /** Short names of the services whose description the box did not deliver (for the system health) */
+    public readonly unavailableServices = new Set<string>();
+    /** MAC addresses of the last complete XML host list and when it was read (for the system health) */
+    public knownMacs: { ts: number; macs: Set<string> } | null = null;
+    /** A new FRITZ!OS is available: its version, `''` if the box does not name it; `undefined` if there is none */
+    public firmwareUpdate: string | undefined = undefined;
+
     private readonly adapter: Tr064Adapter;
 
     private hosts: Service | undefined;
@@ -152,6 +166,8 @@ export class TR064Client extends TR064 {
     private getGenericHostEntry!: Action;
     private GetSpecificHostEntryExt!: Action;
     private GetChangeCounter!: Action;
+    /** `UserInterface:1 GetInfo`: whether a new FRITZ!OS is available */
+    private getUserInterfaceInfo!: Action;
     private getConfigFile: Action | undefined;
     private getExternalIPAddress: Action | undefined;
     private getExternalIPv6Address: Action | undefined;
@@ -184,6 +200,10 @@ export class TR064Client extends TR064 {
             .filter(service => service?.meta?.unavailable)
             .map(service => service.meta.serviceType);
 
+        for (const type of unavailable) {
+            // `urn:dslforum-org:service:X_AVM-DE_Speedtest:1` -> `X_AVM-DE_Speedtest:1`
+            this.unavailableServices.add(String(type).replace(/^urn:[^:]+:service:/, ''));
+        }
         if (unavailable.length) {
             this.adapter.log.warn(
                 `The FRITZ!Box did not deliver the description of ${unavailable.join(', ')} within ${SCPD_TIMEOUT / 1000} seconds - the functions of ${unavailable.length > 1 ? 'these services' : 'this service'} are not available`,
@@ -324,14 +344,21 @@ export class TR064Client extends TR064 {
                 return;
             }
 
-            const rights = [
-                ...String(result?.['NewX_AVM-DE_CurrentUserRights'] || '').matchAll(
-                    /<path>([^<]*)<\/path>\s*<access>([^<]*)<\/access>/g,
-                ),
-            ].map(m => `${m[1]}=${m[2]}`);
-            this.adapter.log.debug(`Rights of the FritzBox user: ${rights.join(', ') || 'unknown'}`);
+            const rights = new Map(
+                [
+                    ...String(result?.['NewX_AVM-DE_CurrentUserRights'] || '').matchAll(
+                        /<path>([^<]*)<\/path>\s*<access>([^<]*)<\/access>/g,
+                    ),
+                ].map(m => [m[1], m[2]]),
+            );
+            this.adapter.log.debug(
+                `Rights of the FritzBox user: ${[...rights].map(([path, access]) => `${path}=${access}`).join(', ') || 'unknown'}`,
+            );
 
             this.readBoxInfo(device, err => {
+                // a refusal of `GetInfo` alone could also be a lost answer - the rights must not contain the settings
+                const settings = rights.get('BoxAdmin');
+                this.settingsRightMissing = !!err && (!settings || settings === 'none');
                 if (err) {
                     this.adapter.log.warn(
                         'The FritzBox user has no right for the FritzBox settings. Functions which need it (e.g. WLAN, devices, persons, mesh, event log) are not available.',
@@ -370,6 +397,10 @@ export class TR064Client extends TR064 {
                 'services.urn:dslforum-org:service:X_AVM-DE_OnTel:1.actions.GetCallList',
             );
 
+            this.getUserInterfaceInfo = this.safe(
+                device,
+                'services.urn:dslforum-org:service:UserInterface:1.actions.GetInfo',
+            );
             this.getABInfo = this.safe(device, 'services.urn:dslforum-org:service:X_AVM-DE_TAM:1.actions.GetInfo');
             this.setEnableAB = this.safe(device, 'services.urn:dslforum-org:service:X_AVM-DE_TAM:1.actions.SetEnable');
             this.getTAMList = this.safe(device, 'services.urn:dslforum-org:service:X_AVM-DE_TAM:1.actions.GetList');
@@ -392,6 +423,8 @@ export class TR064Client extends TR064 {
             }
 
             this.initIGDDevice(this.ip, this.port, (err, device) => {
+                // the TR-064 device answered, so a missing IGD device is the setting of the box
+                this.upnpStatusOff = !!err || !device;
                 if (err) {
                     this.adapter.log.error(`initIGDDevice:${err.message} - ${JSON.stringify(err)}`);
                     return;
@@ -415,6 +448,23 @@ export class TR064Client extends TR064 {
             // the time limit of the whole connection (`INIT_TIMEOUT` in main.ts) also covers this request
             this.initWLANs(device, () => this.checkLogin(device, callback));
         });
+    }
+
+    /**
+     * Reads whether a new FRITZ!OS is available (`UserInterface:1 GetInfo`, needs the right "FRITZ!Box Settings").
+     * A box without the action or a refused request keeps the last value.
+     */
+    public refreshFirmwareUpdate(): void {
+        this.getUserInterfaceInfo(
+            this.adapter.callbackTimers.wrap<ActionResult>(5000, (err, info) => {
+                if (err || !info || info.NewUpgradeAvailable === undefined) {
+                    return;
+                }
+                this.firmwareUpdate = isOn(info.NewUpgradeAvailable)
+                    ? String(info['NewX_AVM-DE_Version'] || '')
+                    : undefined;
+            }),
+        );
     }
 
     /** Reads the call list of the box and writes the states of the lists */
@@ -665,6 +715,15 @@ export class TR064Client extends TR064 {
                     }
                     const item = typeof json?.list === 'object' ? json.list.item : undefined;
                     const items = item ? (Array.isArray(item) ? item : [item]) : [];
+                    // the list holds at least the host of ioBroker - an empty one would make every device unknown
+                    if (items.length) {
+                        this.knownMacs = {
+                            ts: Date.now(),
+                            macs: new Set(
+                                items.map(host => normalizeMac(String(host.macaddress ?? ''))).filter(mac => mac),
+                            ),
+                        };
+                    }
                     callback(
                         null,
                         items.map(host => ({

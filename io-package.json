@@ -153,6 +153,7 @@
     "messagebox": true,
     "supportedMessages": {
       "help": true,
+      "health": true,
       "custom": true
     },
     "compact": true,

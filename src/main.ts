@@ -18,12 +18,14 @@ import { CallMonitor } from './lib/callmonitor';
 import { normalizeConfig, ROOT as CALLLIST_ROOT, S_HTML_TEMPLATE } from './lib/calllist';
 import { CHANNEL_DEFLECTIONS, Deflections } from './lib/deflections';
 import { COMMANDS, HELP } from './lib/help';
+import { healthFindings } from './lib/health';
+import type { HealthStatus, HealthSubject } from './lib/health';
 import { Phonebook } from './lib/phonebook';
 import { Presence } from './lib/presence';
 import { SystemData } from './lib/systemdata';
 import { TR064Client } from './lib/tr064';
 import type { LoginError, WlanKind } from './lib/tr064';
-import { CallbackTimers, macsOverlap, normalizedName } from './lib/utils';
+import { CallbackTimers, macsOverlap, normalizeMac, normalizedName, splitMacs } from './lib/utils';
 import { buildMeshTopology, findAccessPoint } from './lib/mesh';
 import type { MeshList } from './lib/mesh';
 import {
@@ -68,6 +70,16 @@ const CALLS_REFRESH_INTERVAL = 60_000;
 
 /** Milliseconds between two readings of the mesh topology and of the event log of the box */
 const SLOW_REFRESH_INTERVAL = 60_000;
+
+/** Milliseconds between two checks for a new FRITZ!OS */
+const FIRMWARE_CHECK_INTERVAL = 3_600_000;
+
+/**
+ * Milliseconds after which the host list is read again for the system health, if nothing else read it (the presence
+ * reads it every poll cycle). Older lists are not used for it.
+ */
+const HOST_LIST_CHECK_INTERVAL = 1_800_000;
+const HOST_LIST_MAX_AGE = 3_600_000;
 
 /** Number of events of the event log which are kept in `deviceLog.json` */
 const DEVICE_LOG_ENTRIES = 50;
@@ -154,6 +166,15 @@ export class Tr064Adapter extends utils.Adapter {
     private deviceLogNewest = '';
     /** Stops watching the credential of `config.credentialId` */
     private unsubscribeCredential: (() => Promise<void>) | null = null;
+    /** Why the adapter does not connect: the password or the credential cannot be used (for the system health) */
+    private credentialProblem: HealthStatus['credentials'] = undefined;
+    /** The last connection attempt failed because the box refused the login (for the system health) */
+    private loginRejected = false;
+    /** Failed reads of the mesh list and of the event log in a row (for the system health) */
+    private meshFailures = 0;
+    private deviceLogFailures = 0;
+    /** `Date.now()` of the last check for a new FRITZ!OS */
+    private lastFirmwareCheck = 0;
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'tr-064' });
@@ -187,6 +208,7 @@ export class Tr064Adapter extends utils.Adapter {
 
             // eslint-disable-next-line no-control-regex
             if (/[\x00-\x08\x0E-\x1F\x80-\xFF]/.test(this.config.password)) {
+                this.credentialProblem = 'password';
                 this.log.error('Password error: Please re-enter the password in Admin. Stopping');
                 return;
             }
@@ -213,6 +235,7 @@ export class Tr064Adapter extends utils.Adapter {
                 this.restart();
             });
         } catch (err) {
+            this.credentialProblem = 'credentialUnreadable';
             this.log.error(
                 `Cannot read the credential "${id}": ${errorText(err).replace(/\.+$/, '')}. Select another credential in the tab "Options" or clear the field to use user and password of the instance. Stopping`,
             );
@@ -220,6 +243,7 @@ export class Tr064Adapter extends utils.Adapter {
         }
 
         if (!this.config.password) {
+            this.credentialProblem = 'credentialNoPassword';
             this.log.error(
                 `The credential "${id}" has no password. Select a credential with login and password. Stopping`,
             );
@@ -356,6 +380,14 @@ export class Tr064Adapter extends utils.Adapter {
                 // the description of all commands for AI agents and scripts, also without a connection
                 if (obj.callback) {
                     this.sendTo(obj.from, obj.command, { help: HELP, commands: COMMANDS }, obj.callback);
+                }
+                return;
+            }
+
+            case 'getHealth': {
+                // the system health of admin: built from what the adapter knows, the box is not asked (10 s at most)
+                if (obj.callback) {
+                    this.sendTo(obj.from, obj.command, healthFindings(this.healthStatus()), obj.callback);
                 }
                 return;
             }
@@ -935,15 +967,95 @@ export class Tr064Adapter extends utils.Adapter {
         this.tr064Client.refreshTAMMessages();
     }
 
-    /** Reads the mesh topology and the event log of the box, and remembers when */
+    /**
+     * Reads the mesh topology and the event log of the box, and remembers when. Also reads what the system health
+     * needs: whether a new FRITZ!OS is available, and the host list, if the presence does not read it anyway.
+     */
     private refreshSlow(): void {
-        this.lastSlowRefresh = Date.now();
+        const now = Date.now();
+        this.lastSlowRefresh = now;
         if (this.config.useMesh && this.config.useDevices && this.config.devices.length) {
             this.refreshAccessPoints();
         }
         if (this.config.useDeviceLog) {
             this.refreshDeviceLog();
         }
+        if (now - this.lastFirmwareCheck >= FIRMWARE_CHECK_INTERVAL) {
+            this.lastFirmwareCheck = now;
+            this.tr064Client.refreshFirmwareUpdate();
+        }
+        if (
+            this.config.useDevices &&
+            this.config.devices.length &&
+            now - (this.tr064Client.knownMacs?.ts ?? 0) >= HOST_LIST_CHECK_INTERVAL
+        ) {
+            // only fills `knownMacs`; a box without the list answers with an error
+            this.tr064Client.getHostListXml(() => {});
+        }
+    }
+
+    /** What the system health of admin reports (message `getHealth`), from the flags which the adapter keeps anyway */
+    private healthStatus(): HealthStatus {
+        const config = this.config;
+        const host = config.ip || config.iporhost;
+        const status: HealthStatus = {
+            boxUrl: host ? `http://${host}` : '',
+            credentials: this.credentialProblem,
+            credentialId: config.credentialId,
+            loginRejected: this.loginRejected,
+        };
+        // a box which does not answer is reported by admin (`info.connection`); what the adapter knew before is old
+        const client = this.tr064Client as TR064Client | undefined;
+        if (!this.boxConnected || !client) {
+            return status;
+        }
+
+        const presence = this.presence?.health();
+        const needsSettings =
+            (config.useDevices && config.devices.length > 0) || !!this.presence?.enabled || config.useDeviceLog;
+        return {
+            ...status,
+            settingsRightMissing: client.settingsRightMissing && needsSettings,
+            callMonitorPortClosed: !!this.callMonitor?.portClosed,
+            upnpStatusOff: client.upnpStatusOff,
+            hostListMissing: presence?.hostListMissing,
+            personsWithUnknownNames: presence?.personsWithUnknownNames,
+            unknownDevices: this.unknownDevices(),
+            callListFailures: config.calllists?.use ? this.systemData.native.callLists?.failures : 0,
+            meshFailures: this.meshFailures,
+            deviceLogFailures: this.deviceLogFailures,
+            unavailableServices: [...client.unavailableServices],
+            firmwareUpdate: client.firmwareUpdate,
+            firmware: client.boxInfo.firmware,
+        };
+    }
+
+    /**
+     * The devices of the tab "Devices" of which no MAC address is in the last host list of the box. Without a host list
+     * of the last hour nothing is reported: `GetSpecificHostEntry` cannot tell an unknown device from an offline one.
+     */
+    private unknownDevices(): HealthSubject[] {
+        const known = this.tr064Client.knownMacs;
+        if (!this.config.useDevices || !known || Date.now() - known.ts > HOST_LIST_MAX_AGE) {
+            return [];
+        }
+        const used = new Set<string>();
+        const unknown: HealthSubject[] = [];
+        for (const entry of this.config.devices) {
+            const macs = splitMacs(String(entry.mac || '')).map(normalizeMac);
+            if (!macs.length || macs.some(mac => known.macs.has(mac))) {
+                continue;
+            }
+            // the name, never the MAC address; two findings of one kind need different subjects
+            const name = String(entry.name || '').trim() || '?';
+            let id = entry.channelName || name;
+            for (let n = 2; used.has(id); n++) {
+                id = `${entry.channelName || name} (${n})`;
+            }
+            used.add(id);
+            unknown.push({ name, id });
+        }
+        return unknown;
     }
 
     /**
@@ -979,6 +1091,10 @@ export class Tr064Adapter extends utils.Adapter {
         this.tr064Client.getMeshList(
             this.callbackTimers.wrap<MeshList | undefined>(15_000, (err, list) => {
                 if (err || !list) {
+                    // an old box without mesh list is no fault of the installation, the option is on by default
+                    if (errorText(err) !== 'not supported') {
+                        this.meshFailures++;
+                    }
                     if (!this.meshErrorLogged) {
                         this.meshErrorLogged = true;
                         this.log.info(
@@ -988,6 +1104,7 @@ export class Tr064Adapter extends utils.Adapter {
                     return;
                 }
                 this.meshErrorLogged = false;
+                this.meshFailures = 0;
                 const topology = buildMeshTopology(list, this.config.devices, text => this.log.info(text));
                 this.meshTopology = topology;
 
@@ -1041,6 +1158,7 @@ export class Tr064Adapter extends utils.Adapter {
         this.tr064Client.getDeviceLog(
             this.callbackTimers.wrap<DeviceLogEvent[] | undefined>(15_000, (err, events) => {
                 if (err || !events) {
+                    this.deviceLogFailures++;
                     if (!this.deviceLogErrorLogged) {
                         this.deviceLogErrorLogged = true;
                         this.log.info(`Cannot read the event log of the FritzBox: ${errorText(err)}`);
@@ -1048,6 +1166,7 @@ export class Tr064Adapter extends utils.Adapter {
                     return;
                 }
                 this.deviceLogErrorLogged = false;
+                this.deviceLogFailures = 0;
 
                 if (!this.deviceLogKeys) {
                     let stored: DeviceLogEvent[] = [];
@@ -1370,6 +1489,7 @@ export class Tr064Adapter extends utils.Adapter {
 
             void this.setConnected(true);
             this.connectAttempts = 0;
+            this.loginRejected = false;
 
             // the objects first, so that the refresh writes into objects with their full definition
             this.createObjects();
@@ -1413,6 +1533,7 @@ export class Tr064Adapter extends utils.Adapter {
     /** Logs a failed connection attempt and schedules the next one */
     private onConnectionFailed(err: TR064Error | string): void {
         void this.setConnected(false);
+        this.loginRejected = typeof err === 'object' && !!(err as LoginError).loginRejected;
 
         if (!this.connectAttempts) {
             // explain the problem once, the repeated attempts must not fill up the log
@@ -1453,6 +1574,10 @@ export class Tr064Adapter extends utils.Adapter {
     private async setConnected(connected: boolean): Promise<void> {
         if (this.boxConnected === connected) {
             return;
+        }
+        if (connected && this.boxConnected === false) {
+            // the box may come back after the installation of a new FRITZ!OS
+            this.lastFirmwareCheck = 0;
         }
         this.boxConnected = connected;
         await this.setState('info.connection', connected, true);
