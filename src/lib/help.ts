@@ -62,8 +62,9 @@ States (tr-064.0.*), written with ack false; ignored while the box is not connec
 - Read: states.abNewMessages, states.externalIP, externalIPv6, boxModel, boxFirmware, wanAccessType, wanLinkStatus,
   wanProvider, wanDownstreamMax, wanUpstreamMax, wanSendRate, wanReceiveRate; devices.<name>.active (a device of the
   tab "Devices" is online), accessPoint, connection; presence.persons.<name>.present, presence.present, allPresent,
-  presentNames; callmonitor.ringing, callmonitor.inbound / outbound / connect / lastCall.*; calllists.*;
-  deviceLog.json; info.connection (the box answers).
+  presentNames, presentNamesAll (the present persons plus the active guest devices); callmonitor.ringing,
+  callmonitor.inbound / outbound / connect / lastCall.*; calllists.*; deviceLog.json; info.connection (the box
+  answers).
 
 How to talk to the user:
 - Name devices and persons by name, not by MAC or IP; times in local time.

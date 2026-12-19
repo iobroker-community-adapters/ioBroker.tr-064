@@ -92,6 +92,7 @@ The tab "Persons" watches persons instead of single devices. Every row is one pe
 | `persons.<name>.history`                                             | the last comings and goings as JSON, the newest first: `[{"ts": 1791799596991, "present": false}]` |
 | `present`, `allPresent`                                              | anybody / everybody is at home                                                                     |
 | `presentCount`, `absentCount`, `presentNames`, `absentNames`, `json` | who is at home and who is not                                                                      |
+| `presentNamesAll`                                                    | the present persons plus the names of the active guest devices (option "Detect guests")            |
 | `groups.<group>.*`                                                   | the same as above for the persons of one group                                                     |
 | `guests.present`, `count`, `names`, `json`                           | active devices of the guest network (option "Detect guests")                                       |
 | `unknown.present`, `count`, `names`, `json`                          | active devices which are neither in "Devices" nor in "Persons" (option "Detect unknown devices")   |
@@ -236,6 +237,9 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
+
 ### 5.6.0 (2026-12-12)
 * (@Brainbug01) Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)
 * (@EvilEls) Fixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)
