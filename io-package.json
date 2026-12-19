@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "tr-064",
-    "version": "5.6.0",
+    "version": "5.7.0",
     "news": {
+      "5.7.0": {
+        "en": "Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)\nAdded: the message \"getHealth\": the system health of admin shows when the FRITZ!Box refuses the login, the user lacks the right \"FRITZ!Box Settings\", the call monitor is not enabled (`#96*5*`), devices or host names of persons are unknown to the FRITZ!Box, a list cannot be read or a new FRITZ!OS is available (common.supportedMessages.health)",
+        "de": "Hinzugefügt: state presence.presentNamesAll mit Anwesenden und aktiven Gastgeräten (#828)\nHinzugefügt: „GetHealth“: Der Systemstatus von Admin zeigt an, wann FRITZ! Box lehnt den Login ab, es fehlt das Recht „FRITZ! Box Settings“, Anrufüberwachung ist deaktiviert (`#96 *5*`), Geräte oder Hostnamen sind FRITZ nicht bekannt! Box, unlesbare Liste oder neuer FRITZ! OS ist verfügbar (common.supportedMessages.Health)",
+        "ru": "Добавлено: state Presence.PresentNamesAll с указанием присутствующих лиц и активных гостевых устройств (#828)\nДобавлено: сообщение «GetHealth»: состояние системы администратора отображается при FRITZ! Box отказывает в входе в систему, у пользователя нет права «FRITZ! Настройки бокса», монитор вызовов не включен (`#96 *5*`), устройства или имена хостов лиц неизвестны FRITZ! Коробка, список невозможно прочитать или новый FRITZ! Доступна операционная система (Common.supportedMessages.health)",
+        "pt": "Adicionado: state Presence.presentNamesAll com as pessoas e dispositivos convidados ativos (#828)\nAdicionado: a mensagem “GetHealth”: a saúde do admin mostra o FRITZ! Box recusa o login, o usuário não tem o “FRITZ! Box Settings”, o monitor de chamadas não está ativado (`#96 *5*`), o FRITZ não conhece dispositivos ou nomes de host! Box, não se lê uma lista ou um novo FRITZ! SO disponível (common.supportedMessages.health)",
+        "nl": "Toegevoegd: state Presence.PresentNamesAll met de huidige personen en de actieve gastapparaten (#828)\nToegevoegd: het bericht „GetHealth”: de systeemstatus van de beheerder laat zien wanneer de FRITZ! Box weigert om in te loggen, de gebruiker heeft niet het recht „FRITZ! Box-instellingen”, de oproepmonitor is niet ingeschakeld (`#96 *5*`), apparaten of hostnamen van personen zijn onbekend voor de FRITZ! Box, een lijst kan niet worden gelezen of een nieuwe FRITZ! Het besturingssysteem is beschikbaar (Common.SupportedMessages.Health)",
+        "fr": "Ajouté : state Presence.PresentNamesAll avec les personnes présentes et les appareils invités actifs (#828)\nAjouté : le message « GetHealth » : l'état du système d'admin indique quand FRITZ ! Box refuse le login, l'utilisateur n'a pas le bon « FRITZ ! Box Settings », le moniteur d'appels n'est pas activé (`#96 *5*`), les appareils ou les noms d'hôtes sont inconnus de FRITZ ! Box, liste illisible ou nouveau FRITZ ! OS disponible (common.supportedMessages.Health)",
+        "it": "Aggiunto: state Presence.presentNamesAll con le persone presenti e i dispositivi ospiti attivi (#828)\nAggiunto: «GetHealth»: lo stato di admin indica quando il FRITZ! Box rifiuta il login, l'utente non ha il «FRITZ! Box Settings», il call monitor non è attivo (`#96 *5*`), dispositivi o nomi host sconosciuti al FRITZ! Box, lista non leggibile o nuovo FRITZ! OS è disponibile (Common.SupportedMessages.Health)",
+        "es": "Añadido: presencia estatal. PresentNamesAll con las personas actuales y los dispositivos invitados activos (#828)\nAñadido: el mensaje «GetHealth»: el estado del sistema del administrador muestra el FRITZ! Box rechaza el inicio de sesión, el usuario no dice «FRITZ! Box Settings», el monitor de llamadas no está activado (`#96 *5*`), el FRITZ desconoce los dispositivos o los nombres de host de las personas Box, no se puede leer una lista o un FRITZ nuevo SO disponible (common.supportedMessages.Health)",
+        "pl": "Dodano: state Presence.PresentNamesAll z obecnymi osobami i aktywnymi urządzeniami gościa (#828)\nDodano: komunikat „GetHealth”: stan systemu administratora pokazuje, gdy FRITZ! Box odmawia logowania, użytkownikowi brakuje odpowiedniego „FRITZ! Ustawienia pola”, monitor połączeń nie jest włączony (`#96 *5*`), urządzenia lub nazwy hostów nie są znane FRITZ! Pudełko, nie można przeczytać listy lub nowy FRITZ! System operacyjny jest dostępny (common.SupportedMessages.Health)",
+        "uk": "Додано: стан присутності.PresentNamesAll з присутніми особами та активними гостьовими пристроями (#828)\nДодано: повідомлення «GetHealth»: стан системи адміністратора показує, коли FRITZ! Box відмовляється від входу, користувачеві не вистачає права «FRITZ! Параметри вікна», монітор викликів не включений (`#96 *5*`), пристрої або імена хостів осіб невідомі FRITZ! Коробка, список неможливо прочитати або новий FRITZ! ОС доступна (загально.ПідтримуванняПовідомлення.Здоров'я)",
+        "zh-cn": "新增：在场人员和活跃访客设备上使用状态 presence.presentNamesAll (#828)\n新增：消息 “getHealth”：管理员的系统运行状况会在出现故障时显示！Box 拒绝登录，用户缺少正确的 “FRITZ！Box Settings”，呼叫监视器未启用（`#96 *5*`），FRITZ 不知道人员的设备或主机名！Box，无法读取列表或新的 FRITZ！操作系统可用（common.supportedMessages.Health）"
+      },
       "5.6.0": {
         "en": "Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)\nFixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)\nUpdated packages (`@iobroker/types` 8.0, `@iobroker/gui-components` 10.4.14, `@module-federation/vite` 1.26, vite 8.4.2, `@types/node` 22.20.8)",
         "de": "Hinzugefügt: Benutzer und Passwort sind im Admin-Speicher wählbar (`Settings` -> `Credentials`) (#819)\nBehoben: Bei ausgeschalteten Anruflisten stürzte der Adapter ab, wenn ältere Anruflisten keine Ports hatten (#821)\nAktualisierte Pakete (`@iobroker /types` 8.0, `@iobroker /gui-components` 10.4.14, `@module -federation/vite` 1.26, vite 8.4.2,` @types /node `22.20.8)",
@@ -80,19 +93,6 @@
         "pl": "Widżet „Kod QR Wi-Fi”: kod QR może również wyświetlać własną sieć WLAN (2,4 GHz, 5 GHz, druga 5 GHz, 6 GHz) zamiast gościnnej sieci WLAN",
         "uk": "Віджет «QR-код Wi-Fi»: QR-код також може показувати власну WLAN (2, 4 ГГц, 5 ГГц, секунда 5 ГГц, 6 ГГц) замість гостьової WLAN",
         "zh-cn": "小工具 “Wi-Fi 二维码”：二维码还可以显示自己的 WLAN（2.4 GHz、5 GHz、第二个 5 GHz、6 GHz）而不是访客 WLAN"
-      },
-      "5.3.0": {
-        "en": "New widget \"Guest Wi-Fi QR code\" for vis-2 and `ioBroker.devices`: the QR code of the guest WLAN on the tile, in a dialog after a click or in a dialog after a PIN",
-        "de": "Neues Widget „Gast-WLAN-QR-Code“ für Vis-2 und `ioBroker.Devices`: Der QR-Code des Gast-WLANs auf der Kachel, nach einem Klick oder nach einer PIN",
-        "ru": "Новый виджет «QR-код гостевого Wi-Fi» для vis-2 и «IOBroker.Devices»: QR-код гостевой беспроводной локальной сети на плитке, в диалоговом окне после нажатия или в диалоговом окне после ввода PIN-кода",
-        "pt": "Novo widget “Guest Wi-Fi QR code” para vis-2 e `ioBroker.devices`: o código QR da WLAN convidada no quadro, após um clique ou após um PIN",
-        "nl": "Nieuwe widget „Guest Wi-Fi QR-code” voor vis-2 en `IOBroker.Devices`: de QR-code van het gast-WLAN op de tegel, in een dialoogvenster na een klik of in een dialoogvenster na een pincode",
-        "fr": "Nouveau widget « Code QR Wi-Fi invité » pour vis-2 et « IObroker.Devices » : le code QR du WLAN invité sur la vignette, dans une boîte de dialogue après un clic ou un code PIN",
-        "it": "Nuovo widget «Guest Wi-Fi QR code» per vis-2 e `ioBroker.devices`: il codice QR della WLAN guest sul riquadro, in una finestra dopo un clic o dopo un PIN",
-        "es": "Nuevo widget «Código QR de Wi-Fi para invitados» para vis-2 e «IOBroker.Devices»: el código QR de la WLAN invitada en el mosaico, en un cuadro de diálogo tras un clic o en un PIN",
-        "pl": "Nowy widget „Guest Wi-Fi QR code” dla vis-2 i `IOBroker.devices`: kod QR gościnnej sieci WLAN na kafelku, w oknie dialogowym po kliknięciu lub w oknie dialogowym po PIN",
-        "uk": "Новий віджет «Гостьовий Wi-Fi QR-код» для vis-2 та `ioBroker.devices`: QR-код гостьової WLAN на плитці, у діалоговому вікні після натискання або в діалоговому вікні після PIN-коду",
-        "zh-cn": "vis-2 和 `iobroker.devices` 的新插件 “访客 Wi-Fi 二维码”：图块上访客 WLAN 的二维码、点击后的对话框或密码 PIN 后的对话框中的访客 WLAN 二维码"
       }
     },
     "titleLang": {

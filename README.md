@@ -263,7 +263,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 5.7.0 (2026-12-19)
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
 * (@GermanBluefox) Added: the message "getHealth": the system health of admin shows when the FRITZ!Box refuses the login, the user lacks the right "FRITZ!Box Settings", the call monitor is not enabled (`#96*5*`), devices or host names of persons are unknown to the FRITZ!Box, a list cannot be read or a new FRITZ!OS is available (common.supportedMessages.health)
 
@@ -284,9 +284,6 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 
 ### 5.4.0 (2026-11-08)
 * (GermanBluefox) Added web components for Aura and other hosts (`common.webComponents`): FRITZ!Box, mesh topology, presence, person and Wi-Fi QR code
-
-### 5.3.2 (2026-11-04)
-* (GermanBluefox) Widget "FRITZ!Box Presence" in the mode "Devices" shows the devices again instead of "0 of 0": the object of a device below `devices` is a state, not a channel (#777)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
