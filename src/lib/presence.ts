@@ -93,6 +93,8 @@ interface Person {
     day: string;
     /** host names of the active devices */
     devices: string[];
+    /** Some of `names` were not in the last complete host list (for the system health) */
+    unknownNames: boolean;
 }
 
 function dayOf(ts: number): string {
@@ -134,6 +136,8 @@ export class Presence {
     private readonly values = new Map<string, ioBroker.StateValue>();
     private lastTick = 0;
     private noHostListLogged = false;
+    /** The last poll cycle got no XML host list (for the system health) */
+    private hostListMissing = false;
     /** host names of persons which the box did not list, warned once */
     private readonly unknownNamesLogged = new Set<string>();
     /** `init()` is through: the objects exist and the stored values are taken over */
@@ -193,6 +197,7 @@ export class Presence {
                 absentMs: 0,
                 day: dayOf(Date.now()),
                 devices: [],
+                unknownNames: false,
             });
         }
     }
@@ -323,6 +328,7 @@ export class Presence {
         };
 
         this.client.getHostListXml((err, hosts) => {
+            this.hostListMissing = !!err;
             if (!err) {
                 done(this.evaluate(hosts, true));
                 return;
@@ -365,6 +371,23 @@ export class Presence {
                 );
             });
         });
+    }
+
+    /**
+     * What the system health reports about the presence: no host list although persons with IP addresses or host names,
+     * guests or unknown devices need it, and the persons with a host name which the box does not list
+     */
+    public health(): { hostListMissing: boolean; personsWithUnknownNames: { name: string; id: string }[] } {
+        const needsList =
+            this.persons.some(person => person.ips.length || person.names.length) ||
+            this.adapter.config.presenceGuests ||
+            this.adapter.config.presenceUnknown;
+        return {
+            hostListMissing: this.hostListMissing && needsList,
+            personsWithUnknownNames: this.persons
+                .filter(person => person.unknownNames)
+                .map(person => ({ name: person.name, id: `${this.adapter.namespace}.${person.channel}` })),
+        };
     }
 
     /** The persons and groups for the message `presence` */
@@ -505,6 +528,7 @@ export class Presence {
      * was renamed in the box
      */
     private checkNames(person: Person, byName: Map<string, HostEntry>): void {
+        person.unknownNames = person.names.some(name => !byName.has(name));
         for (const name of person.names) {
             if (!byName.has(name) && !this.unknownNamesLogged.has(name)) {
                 this.unknownNamesLogged.add(name);

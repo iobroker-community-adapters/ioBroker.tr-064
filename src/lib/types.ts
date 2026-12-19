@@ -416,3 +416,28 @@ export interface CallMonitorMessage {
     imageurlcallee?: string;
     [key: string]: unknown;
 }
+
+/** Area of the system health of admin that a finding counts in (`ioBroker.HealthLens` of js-controller) */
+export type HealthLens = 'running' | 'config' | 'devices' | 'security' | 'recovery' | 'tidy';
+
+/** Text in several languages, `en` at least */
+export type HealthText = { en: string } & Partial<Record<ioBroker.Languages, string>>;
+
+/**
+ * One finding of the answer to `getHealth` (`ioBroker.HealthFinding` of js-controller, which
+ * `@iobroker/types` 8.0 does not have yet): a condition, not an event. It is reported as long as
+ * it is true and disappears when the adapter no longer reports it.
+ */
+export interface HealthFinding {
+    /** The kind of finding: letters, digits, `_` and `-`. Users switch kinds off by it - keep it stable */
+    check: string;
+    severity: 'error' | 'warning' | 'info';
+    /** `config` if not set */
+    lens?: HealthLens;
+    /** What it is about; the instance if not set. Two findings of one kind need different subjects */
+    subject?: string;
+    title: HealthText;
+    message: HealthText;
+    /** A route inside admin (`#...`) or a URL; the settings of the instance if not set */
+    link?: string;
+}

@@ -210,6 +210,32 @@ You find a detailed description of the actions and of the parameters for TAM her
 
 `sendTo('tr-064.0', 'help', {})` answers `{ help, commands }`: a description of all messages (`presence`, `discovery`, `mesh`, `guestWlan`, `setHostName`, ...) and of the states to switch, written for AI agents (e.g. ioBroker.pi-agent) and script authors; `commands` lists every message with `write: true` if it changes something.
 
+### System health of admin
+
+The adapter answers the message `getHealth` (`common.supportedMessages.health`). Admin asks it during its check of the system health and shows the findings on the page "System health"; an error is also reported as an ioBroker notification. The answer contains only what admin cannot see itself and is built from what the adapter already knows, without a request to the FRITZ!Box. A FRITZ!Box which does not answer (`info.connection`) is reported by admin; while it does not answer, only the login findings are given. A finding disappears as soon as the condition is over. Devices and persons are named by their names in the configuration, never by MAC or IP address.
+
+| Check                   | Severity | Area          | When                                                                                                                                                             |
+| ----------------------- | -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `credentialsInvalid`    | error    | configuration | the stored password cannot be decrypted, or the credential of `Settings` -> `Credentials` cannot be read or has no password: the adapter does not connect        |
+| `loginRejected`         | error    | operation     | the FRITZ!Box refuses user and password (also a user without any right, or logins blocked after wrong attempts)                                                  |
+| `settingsRightMissing`  | error    | configuration | the FRITZ!Box user has no right "FRITZ!Box Settings", but devices, persons, guests, unknown devices or the event log are set up                                  |
+| `callMonitorPortClosed` | error    | configuration | the call monitor is on, but the FRITZ!Box refuses port 1012 and it never connected since the start: dial `#96*5*`                                                |
+| `hostListMissing`       | warning  | configuration | the FRITZ!Box delivers no host list, but persons with IP addresses or host names, guests or unknown devices are set up                                           |
+| `personHostNameUnknown` | warning  | configuration | the FRITZ!Box has no device with one of the host names of a person (one finding per person)                                                                      |
+| `deviceUnknown`         | warning  | configuration | none of the MAC addresses of a device in the tab "Devices" is in the host list of the FRITZ!Box (one finding per device; only with a host list of the last hour) |
+| `callListUnreadable`    | warning  | operation     | the call list could not be read 3 times in a row                                                                                                                 |
+| `meshUnreadable`        | warning  | operation     | the mesh list could not be read 3 times in a row (not for a FRITZ!Box without mesh list)                                                                         |
+| `deviceLogUnreadable`   | warning  | operation     | the event log is switched on, but could not be read 3 times in a row                                                                                             |
+| `upnpStatusOff`         | note     | configuration | the FRITZ!Box offers no UPnP status, external IP addresses and WAN traffic are missing: enable "Transmit status information over UPnP" in the FRITZ!Box          |
+| `firmwareUpdate`        | note     | devices       | a new FRITZ!OS is available (checked every hour)                                                                                                                 |
+| `servicesUnavailable`   | note     | devices       | the FRITZ!Box did not deliver the description of a service (e.g. a FRITZ!OS Labor version), its functions are missing                                            |
+
+More than 5 persons or devices with the same finding are reported as one finding with their number.
+
+```javascript
+sendTo('tr-064.0', 'getHealth', { lang: 'en' }, findings => log(JSON.stringify(findings)));
+```
+
 ### Switch on the call monitor
 
 Before you can use the call monitor, you must switch it on in the AVM Fritz!Box. To switch the call monitor on, dial `#96*5*` on a connected telephone. The Fritz!Box then opens the TCP/IP port 1012. To close the port, dial `#96*4*`.
@@ -239,6 +265,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 -->
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
+* (@GermanBluefox) Added: the message "getHealth": the system health of admin shows when the FRITZ!Box refuses the login, the user lacks the right "FRITZ!Box Settings", the call monitor is not enabled (`#96*5*`), devices or host names of persons are unknown to the FRITZ!Box, a list cannot be read or a new FRITZ!OS is available (common.supportedMessages.health)
 
 ### 5.6.0 (2026-12-12)
 * (@Brainbug01) Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)

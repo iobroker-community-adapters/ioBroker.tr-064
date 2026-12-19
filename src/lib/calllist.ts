@@ -266,6 +266,11 @@ export class CallLists {
         this.#reading = value;
     }
 
+    /** Failed reads of the call list in a row. An accessor, so it is not written into the `meta` object */
+    public get failures(): number {
+        return this.#failures;
+    }
+
     /** Counts a failed read of the call list and returns the number of failed reads in a row */
     public readFailed(): number {
         return ++this.#failures;

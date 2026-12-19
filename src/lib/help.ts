@@ -18,6 +18,7 @@ export const COMMANDS: HelpCommand[] = [
     { command: 'guestWlan', write: false },
     { command: 'setHostName', write: true },
     { command: 'personList', write: false },
+    { command: 'getHealth', write: false },
 ];
 
 export const HELP = `ioBroker.tr-064: connects to an AVM FRITZ!Box over TR-064. It switches the WLANs, restarts the box, lets a phone
@@ -43,6 +44,10 @@ Commands (sendTo tr-064.0):
 - setHostName {mac, name}: renames a device in the box (name at most 63 characters): {} or {error}. The channel of
   the device below devices follows the name in the box unless "Name the objects after this table" is on.
 - personList: for the settings, not for agents.
+- getHealth {lang?}: what does not work in the installation and what to do, for the page "System health" of admin:
+  [{check, severity (error, warning, info), lens, subject?, title: {en, de}, message: {en, de}, link?}], [] if all is
+  well. check e.g. loginRejected, settingsRightMissing, callMonitorPortClosed (see the README). A box which does not
+  answer is not in the list: that is info.connection.
 
 States (tr-064.0.*), written with ack false; ignored while the box is not connected:
 - states.wlan (all WLANs, like the WLAN button), states.wlan24, wlan50, wlan52, wlan60 (only if the box has the
