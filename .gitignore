@@ -74,3 +74,6 @@ nbproject
 build
 *.tsbuildinfo
 *.tgz
+
+# temporary helper scripts
+/.tmp-*
