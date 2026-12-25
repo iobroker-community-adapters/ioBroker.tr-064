@@ -38,7 +38,7 @@ const MAX_GAP = 10 * MINUTE;
 
 /** The states of a person */
 const PERSON_STATES: Record<string, Partial<ioBroker.StateCommon>> = {
-    present: { name: 'Present', type: 'boolean', role: 'indicator', def: false },
+    present: { name: 'Present', type: 'boolean', role: 'sensor.presence', def: false },
     lastArrival: { name: 'Last arrival', type: 'number', role: 'date', def: 0 },
     lastDeparture: { name: 'Last departure', type: 'number', role: 'date', def: 0 },
     presentSince: { name: 'Present since', type: 'number', role: 'value', unit: 'min', def: 0 },
@@ -51,7 +51,7 @@ const PERSON_STATES: Record<string, Partial<ioBroker.StateCommon>> = {
 
 /** The summary of a list of persons: of all persons in `presence`, of a group in `presence.groups.<group>` */
 const SUMMARY_STATES: Record<string, Partial<ioBroker.StateCommon>> = {
-    present: { name: 'Anybody present', type: 'boolean', role: 'indicator', def: false },
+    present: { name: 'Anybody present', type: 'boolean', role: 'sensor.presence', def: false },
     allPresent: { name: 'All present', type: 'boolean', role: 'indicator', def: false },
     presentCount: { name: 'Number of present persons', type: 'number', role: 'value', def: 0 },
     absentCount: { name: 'Number of absent persons', type: 'number', role: 'value', def: 0 },
@@ -62,7 +62,7 @@ const SUMMARY_STATES: Record<string, Partial<ioBroker.StateCommon>> = {
 
 /** `presence.guests` and `presence.unknown` */
 const HOSTS_STATES: Record<string, Partial<ioBroker.StateCommon>> = {
-    present: { name: 'Any device active', type: 'boolean', role: 'indicator', def: false },
+    present: { name: 'Any device active', type: 'boolean', role: 'sensor.presence', def: false },
     count: { name: 'Number of active devices', type: 'number', role: 'value', def: 0 },
     names: { name: 'Active devices', type: 'string', role: 'text', def: '' },
     json: { name: 'Active devices as JSON', type: 'string', role: 'json', def: '[]' },

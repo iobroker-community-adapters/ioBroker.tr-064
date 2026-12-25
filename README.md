@@ -263,6 +263,9 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) The states `devices.<name>.active` and `present` (persons, groups, guests and unknown devices) have the role `sensor.presence`, so they are detected as presence sensors. Existing objects get it on the next start
+
 ### 5.7.0 (2026-12-19)
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
 * (@GermanBluefox) Added: the message "getHealth": the system health of admin shows when the FRITZ!Box refuses the login, the user lacks the right "FRITZ!Box Settings", the call monitor is not enabled (`#96*5*`), devices or host names of persons are unknown to the FRITZ!Box, a list cannot be read or a new FRITZ!OS is available (common.supportedMessages.health)
