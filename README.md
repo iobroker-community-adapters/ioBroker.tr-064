@@ -259,6 +259,9 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 - Check the configuration and control whether everything was restored correctly.
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
