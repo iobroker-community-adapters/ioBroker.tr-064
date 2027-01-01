@@ -1443,6 +1443,25 @@ export class Tr064Adapter extends utils.Adapter {
         this.phonebook = new Phonebook(this);
         await this.systemData.load();
 
+        await this.setObjectNotExistsAsync('info', {
+            type: 'channel',
+            common: {
+                name: {
+                    en: 'Information',
+                    de: 'Informationen',
+                    ru: 'Информация',
+                    pt: 'Informações',
+                    nl: 'Informatie',
+                    fr: 'Informations',
+                    it: 'Informazioni',
+                    es: 'Información',
+                    pl: 'Informacje',
+                    uk: 'Інформація',
+                    'zh-cn': '信息',
+                },
+            },
+            native: {},
+        });
         await this.setObjectNotExistsAsync('info.connection', {
             type: 'state',
             common: {
