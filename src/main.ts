@@ -847,6 +847,21 @@ export class Tr064Adapter extends utils.Adapter {
         });
     }
 
+    /**
+     * Gives the `active` states of older versions the role `sensor.presence`: `CDevice` only creates
+     * objects, it does not change them. A role which the user has set is kept.
+     */
+    private async updateActiveRoles(): Promise<void> {
+        const objects = await this.getForeignObjectsAsync(`${this.namespace}.${CHANNEL_DEVICES}.*.active`, 'state');
+        for (const [id, obj] of Object.entries(objects || {})) {
+            if (!obj.common.role || obj.common.role === 'state') {
+                await this.extendForeignObjectAsync(id, {
+                    common: { role: 'sensor.presence', read: true, write: false },
+                });
+            }
+        }
+    }
+
     /** Writes the presence states of one device */
     private setActive(dev: CDevice, val: string | number | boolean, ip?: string, mac?: string): void {
         const active = !!~~Number(val);
@@ -854,7 +869,7 @@ export class Tr064Adapter extends utils.Adapter {
         if (ip !== undefined && this.ipActive[ip] !== active) {
             this.ipActive[ip] = active;
         }
-        if (!dev.set('active', active)) {
+        if (!dev.set('active', { common: { role: 'sensor.presence', read: true, write: false }, val: active })) {
             return; // state not changed
         }
 
@@ -1439,7 +1454,12 @@ export class Tr064Adapter extends utils.Adapter {
 
         this.normalizeConfigVars();
         this.devices.updateUnchanged = this.config.updateUnchanged;
-        this.deleteUnusedDevices();
+        // not at the same time: an extended object would come back after it was deleted
+        this.deleteUnusedDevices(() => {
+            this.updateActiveRoles().catch(e =>
+                this.log.warn(`Cannot update the roles of the devices: ${errorText(e)}`),
+            );
+        });
         this.phonebook = new Phonebook(this);
         await this.systemData.load();
 
