@@ -17,6 +17,7 @@ import { CDevice, Devices } from './lib/devices';
 import { CallMonitor } from './lib/callmonitor';
 import { normalizeConfig, ROOT as CALLLIST_ROOT, S_HTML_TEMPLATE } from './lib/calllist';
 import { CHANNEL_DEFLECTIONS, Deflections } from './lib/deflections';
+import { convertDeviceObjects } from './lib/deviceObjects';
 import { COMMANDS, HELP } from './lib/help';
 import { healthFindings } from './lib/health';
 import type { HealthStatus, HealthSubject } from './lib/health';
@@ -181,13 +182,15 @@ export class Tr064Adapter extends utils.Adapter {
 
         this.systemData = new SystemData(this);
 
-        this.on('ready', () => this.onReady());
+        this.on('ready', () => void this.onReady());
         this.on('stateChange', (id, state) => this.onStateChange(id, state));
         this.on('message', obj => this.onMessage(obj));
         this.on('unload', callback => this.onUnload(callback));
     }
 
-    private onReady(): void {
+    private async onReady(): Promise<void> {
+        // before the cache reads the objects and values
+        await this.updateDeviceObjects();
         this.devices = new Devices(this);
 
         void this.getForeignObject('system.config', (_err, systemConfig) => {
@@ -805,46 +808,99 @@ export class Tr064Adapter extends utils.Adapter {
      */
     private deleteUnusedDevices(callback?: (err?: Error | null) => void): void {
         const ch = `${this.namespace}.${CHANNEL_DEVICES}`;
+        const range = { startkey: `${ch}.`, endkey: `${ch}.香` };
+        const toDelete: string[] = [];
 
-        this.getObjectView('system', 'state', { startkey: `${ch}.`, endkey: `${ch}.香` }, (err, res) => {
+        const check = (o: { id: string; value: ioBroker.Object | null }): void => {
+            if (o.id.endsWith('.jsonDeviceList')) {
+                return;
+            }
+            const native = o.value?.native as { mac?: string } | undefined;
+            const channel = o.id.substring(ch.length + 1);
+            if (!native?.mac) {
+                // old device, without native.mac
+                if (!channel.includes('.')) {
+                    toDelete.push(o.id);
+                }
+                return;
+            }
+            const entry = this.findDeviceByMac(native.mac);
+            if (!entry) {
+                toDelete.push(o.id);
+            } else if (
+                this.config.useConfiguredNames &&
+                entry.channelName &&
+                channel !== normalizedName(entry.channelName)
+            ) {
+                this.log.info(
+                    `Device "${entry.name}": the objects are created with the name of the tab "Devices" now, the old objects are deleted`,
+                );
+                this.log.silly(`Device "${entry.name}": ${o.id} is deleted`);
+                toDelete.push(o.id);
+            }
+        };
+
+        this.getObjectView('system', 'state', range, (err, res) => {
             if (err || !res) {
                 callback?.(err);
                 return;
             }
+            res.rows.forEach(check);
 
-            const toDelete: string[] = [];
+            if (!this.config.devicesAsChannels) {
+                this.deleteDevices(toDelete, callback);
+                return;
+            }
 
-            res.rows.forEach(o => {
-                if (o.id.endsWith('.jsonDeviceList')) {
+            // the objects of the devices are channels
+            this.getObjectView('system', 'channel', range, (err, res) => {
+                if (err || !res) {
+                    callback?.(err);
                     return;
                 }
-                const native = o.value?.native as { mac?: string } | undefined;
-                const channel = o.id.substring(ch.length + 1);
-                if (!native?.mac) {
-                    // old device, without native.mac
-                    if (!channel.includes('.')) {
-                        toDelete.push(o.id);
-                    }
-                    return;
-                }
-                const entry = this.findDeviceByMac(native.mac);
-                if (!entry) {
-                    toDelete.push(o.id);
-                } else if (
-                    this.config.useConfiguredNames &&
-                    entry.channelName &&
-                    channel !== normalizedName(entry.channelName)
-                ) {
-                    this.log.info(
-                        `Device "${entry.name}": the objects are created with the name of the tab "Devices" now, the old objects are deleted`,
-                    );
-                    this.log.silly(`Device "${entry.name}": ${o.id} is deleted`);
-                    toDelete.push(o.id);
-                }
+                res.rows.forEach(check);
+                this.deleteDevices(toDelete, callback);
             });
-
-            this.deleteDevices(toDelete, callback);
         });
+    }
+
+    /**
+     * Gives the existing objects of the devices the type of the option `devicesAsChannels`: a channel
+     * without a value, or a state with the value of `active` (issue #838). `CDevice` only creates
+     * objects, it does not change them.
+     */
+    private async updateDeviceObjects(): Promise<void> {
+        const prefix = `${this.namespace}.${CHANNEL_DEVICES}.`;
+        // `normalizeConfigVars()` runs later
+        const asChannels = !!this.config.devicesAsChannels;
+
+        try {
+            const channels = await this.getForeignObjectsAsync(`${prefix}*`, 'channel');
+            const states = await this.getForeignObjectsAsync(`${prefix}*`, 'state');
+            const converted = Object.entries(convertDeviceObjects({ ...channels, ...states }, prefix, asChannels));
+
+            for (const [id, obj] of converted) {
+                await this.setObjectAsync(id, obj);
+                if (asChannels) {
+                    await this.delStateAsync(id);
+                } else {
+                    // `setActive()` writes the value only when `active` changes
+                    const active = await this.getStateAsync(`${id}.active`);
+                    if (active) {
+                        await this.setState(id, !!active.val, true);
+                    }
+                }
+                this.log.silly(`${id} is a ${obj.type} now`);
+            }
+
+            if (converted.length) {
+                this.log.info(
+                    `${converted.length} device objects were converted into ${asChannels ? 'channels' : 'states'}`,
+                );
+            }
+        } catch (e) {
+            this.log.warn(`Cannot convert the objects of the devices: ${errorText(e)}`);
+        }
     }
 
     /**
@@ -886,7 +942,10 @@ export class Tr064Adapter extends utils.Adapter {
             dev.set('lastInactive', sts);
             dev.set('lastInactive-ts', ts);
         }
-        dev.set('', active);
+        if (!this.config.devicesAsChannels) {
+            // the object of the device has the value too, existing scripts read it
+            dev.set('', active);
+        }
     }
 
     /** Creates the objects of all configured devices */
@@ -1424,6 +1483,8 @@ export class Tr064Adapter extends utils.Adapter {
         }
         // older instances do not have the option: their objects keep the names of the box
         this.config.useConfiguredNames = !!this.config.useConfiguredNames;
+        // ... and their device objects keep the value
+        this.config.devicesAsChannels = !!this.config.devicesAsChannels;
         if (this.config.useMesh === undefined) {
             this.config.useMesh = true;
         }

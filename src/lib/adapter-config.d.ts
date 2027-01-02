@@ -31,6 +31,11 @@ declare global {
              * the box. Objects with other names are deleted. `false` for instances without the option
              */
             useConfiguredNames: boolean;
+            /**
+             * The objects `devices.<name>` are channels without a value, the online state is only in
+             * `devices.<name>.active`. `false` for instances without the option
+             */
+            devicesAsChannels: boolean;
             /** Writes the access point of every device from the mesh topology. `true` for instances without the option */
             useMesh: boolean;
             /** Reads the event log of the box into `deviceLog` */

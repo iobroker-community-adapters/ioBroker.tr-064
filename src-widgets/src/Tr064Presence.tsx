@@ -222,8 +222,9 @@ export default class Tr064Presence extends Generic<Tr064PresenceRxData, Tr064Pre
      *
      * The adapter writes `active` also into the object of the device itself
      * (`tr-064.0.devices.Handy_Anna` = true), so that object is a `state`, not a `channel` -
-     * scripts read it, it stays that way (issue #777). A device is therefore a direct child of
-     * `devices` with an `active` below it, whatever its type is.
+     * scripts read it, it stays that way (issue #777). Only with the option `devicesAsChannels` of
+     * the adapter it is a `channel` without a value (issue #838). A device is therefore a direct
+     * child of `devices` with an `active` below it, whatever its type is.
      */
     private async loadDevices(): Promise<void> {
         if (this.isPersonMode()) {

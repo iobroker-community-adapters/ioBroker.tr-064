@@ -248,6 +248,16 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "devicesAsChannels": {
+                    "type": "checkbox",
+                    "label": "Device objects as channels",
+                    "help": "tooltip_devicesAsChannels",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
                 "_severalMacs": {
                     "type": "staticText",
                     "text": "hint_severalMacs",
