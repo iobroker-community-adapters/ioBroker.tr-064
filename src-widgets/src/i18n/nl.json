@@ -4,7 +4,7 @@
     "fritzbox_help": "Toestand van de FRITZ!Box: internetverbinding, datasnelheden, extern IP, wifi, berichten en gemiste oproepen. Een klik opent de mesh-topologie.",
     "mesh": "Mesh-topologie",
     "mesh_help": "Mesh-topologie van de FRITZ!Box: mesh-master, repeaters en de verbonden apparaten",
-    "presence": "Aanwezigheid",
+    "presence": "Aanwezigheid thuis",
     "presence_help": "De apparaten van het tabblad \"Apparaten\" of de personen van het tabblad \"Personen\" van de instantie: aanwezig of afwezig",
     "instance": "Instantie",
     "name": "Naam",

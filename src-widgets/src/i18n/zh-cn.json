@@ -4,7 +4,7 @@
     "fritzbox_help": "FRITZ!Box 的状态：互联网连接、数据速率、外部 IP、Wi-Fi、留言和未接来电。点击可打开 Mesh 拓扑。",
     "mesh": "Mesh 拓扑",
     "mesh_help": "FRITZ!Box 的 Mesh 拓扑：Mesh 主站、中继器和已连接的设备",
-    "presence": "人体存在",
+    "presence": "在家状态",
     "presence_help": "实例“设备”标签页中的设备或“人员”标签页中的人员：在家或离开",
     "instance": "实例",
     "name": "名称",

@@ -4,7 +4,7 @@
     "fritzbox_help": "Zustand der FRITZ!Box: Internetverbindung, Datenraten, externe IP, WLAN, Nachrichten und verpasste Anrufe. Ein Klick öffnet die Mesh-Topologie.",
     "mesh": "Mesh-Topologie",
     "mesh_help": "Mesh-Topologie der FRITZ!Box: Mesh-Master, Repeater und die verbundenen Geräte",
-    "presence": "Anwesenheit",
+    "presence": "Anwesenheit zu Hause",
     "presence_help": "Die Geräte des Tabs „Geräte“ oder die Personen des Tabs „Personen“ der Instanz: anwesend oder abwesend",
     "instance": "Instanz",
     "name": "Name",

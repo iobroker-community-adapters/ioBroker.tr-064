@@ -4,7 +4,7 @@
     "fritzbox_help": "Stan FRITZ!Box: połączenie z internetem, przepływności, zewnętrzne IP, Wi-Fi, wiadomości i nieodebrane połączenia. Kliknięcie otwiera topologię mesh.",
     "mesh": "Topologia mesh",
     "mesh_help": "Topologia mesh FRITZ!Box: mesh master, repeatery i połączone urządzenia",
-    "presence": "Obecność",
+    "presence": "Obecność w domu",
     "presence_help": "Urządzenia z karty „Urządzenia” lub osoby z karty „Osoby” instancji: obecne lub nieobecne",
     "instance": "Instancja",
     "name": "Nazwa",
