@@ -29,7 +29,7 @@ The adapter is based on the [FRITZ! interface documentation](https://fritz.com/p
 - Switch on the access for applications on the "Network" tab. In the German user interface, the path is: `Netzwerk` -> `Heimnetzfreigaben` -> `Zugriff für Anwendungen` -> `aktiviert`.
 - If you want to use the `ring` function, you must configure additional settings. See the section [ring (dial a number)](#ring-dial-a-number).
 
-User and password can also come from the central credential storage of the admin (`Settings` -> `Credentials`): select the credential in the field "Credential" of the tab "Options". It needs the form "login and password". User and password of the instance are then not used. When the credential is changed or deleted, the instance restarts.
+User and password can also come from the central credential storage of the admin (system settings of admin, tab `Credentials`): select the credential in the field "Credential" of the tab "Options". It needs the form "login and password". User and password of the instance are then not used. When the credential is changed or deleted, the instance restarts.
 
 ## Features
 
@@ -216,7 +216,7 @@ The adapter answers the message `getHealth` (`common.supportedMessages.health`).
 
 | Check                   | Severity | Area          | When                                                                                                                                                             |
 | ----------------------- | -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `credentialsInvalid`    | error    | configuration | the stored password cannot be decrypted, or the credential of `Settings` -> `Credentials` cannot be read or has no password: the adapter does not connect        |
+| `credentialsInvalid`    | error    | configuration | the stored password cannot be decrypted, or the credential of the central credential storage (system settings of admin, tab `Credentials`) cannot be read or has no password: the adapter does not connect        |
 | `loginRejected`         | error    | operation     | the FRITZ!Box refuses user and password (also a user without any right, or logins blocked after wrong attempts)                                                  |
 | `settingsRightMissing`  | error    | configuration | the FRITZ!Box user has no right "FRITZ!Box Settings", but devices, persons, guests, unknown devices or the event log are set up                                  |
 | `callMonitorPortClosed` | error    | configuration | the call monitor is on, but the FRITZ!Box refuses port 1012 and it never connected since the start: dial `#96*5*`                                                |
@@ -260,21 +260,21 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 
 ## Changelog
 
-### **WORK IN PROGRESS**
-- (copilot) Adapter requires node.js >= 22.22.2 now
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 * (@GermanBluefox) The states `devices.<name>.active` and `present` (persons, groups, guests and unknown devices) have the role `sensor.presence`, so they are detected as presence sensors. Existing objects get it on the next start
+* (@Apollon77) Revised all texts and the translations
 
 ### 5.7.0 (2026-12-19)
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
 * (@GermanBluefox) Added: the message "getHealth": the system health of admin shows when the FRITZ!Box refuses the login, the user lacks the right "FRITZ!Box Settings", the call monitor is not enabled (`#96*5*`), devices or host names of persons are unknown to the FRITZ!Box, a list cannot be read or a new FRITZ!OS is available (common.supportedMessages.health)
 
 ### 5.6.0 (2026-12-12)
-* (@Brainbug01) Added: user and password can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#819)
+* (@Brainbug01) Added: user and password can be selected from the central credential storage of the admin (system settings of admin, tab `Credentials`) (#819)
 * (@EvilEls) Fixed: with the call lists switched off, a call of the call monitor crashed the adapter when the stored call lists of an older version had no ports (#821)
 * (@GermanBluefox) Updated packages (`@iobroker/types` 8.0, `@iobroker/gui-components` 10.4.14, `@module-federation/vite` 1.26, vite 8.4.2, `@types/node` 22.20.8)
 

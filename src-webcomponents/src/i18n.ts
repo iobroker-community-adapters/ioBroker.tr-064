@@ -11,12 +11,12 @@ export const OWN_WORDS: Record<ioBroker.Languages, Record<string, string>> = {
     de: {
         wc_chooseInstance: 'Eine Instanz von tr-064 in den Einstellungen wählen',
         wc_personHelp: 'Der Kanal der Person: tr-064.0.presence.persons.<Name>',
-        wc_imageHelp: 'Adresse eines Fotos der Person. Leer: ein Symbol',
+        wc_imageHelp: 'Adresse eines Fotos der Person. Leer: ein Icon',
     },
     ru: {
         wc_chooseInstance: 'Выберите экземпляр tr-064 в настройках',
         wc_personHelp: 'Канал человека: tr-064.0.presence.persons.<имя>',
-        wc_imageHelp: 'Адрес фотографии человека. Пусто: значок',
+        wc_imageHelp: 'Адрес фотографии человека. Пусто: иконка',
     },
     pt: {
         wc_chooseInstance: 'Escolha uma instância de tr-064 nas configurações',
@@ -51,7 +51,7 @@ export const OWN_WORDS: Record<ioBroker.Languages, Record<string, string>> = {
     uk: {
         wc_chooseInstance: 'Виберіть екземпляр tr-064 у налаштуваннях',
         wc_personHelp: 'Канал особи: tr-064.0.presence.persons.<ім’я>',
-        wc_imageHelp: 'Адреса фотографії особи. Порожньо: значок',
+        wc_imageHelp: 'Адреса фотографії особи. Порожньо: іконка',
     },
     'zh-cn': {
         wc_chooseInstance: '请在设置中选择 tr-064 的实例',
