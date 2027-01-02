@@ -187,7 +187,8 @@ class Tr064Presence extends Tr064Element<PresenceSettings> {
                     .map(person => ({ id: person.id, name: person.name }));
             }
             // a device is a direct child of `devices` with an `active` below it - the object of the device is a
-            // `state` (it carries `active` itself, issue #777) or a `channel`
+            // `state` (it carries `active` itself, issue #777) or, with the option `devicesAsChannels` of the
+            // adapter, a `channel` (issue #838)
             const prefix = `${instanceId}.devices.`;
             const end = `${prefix}香`;
             const [states, channels] = await Promise.all([

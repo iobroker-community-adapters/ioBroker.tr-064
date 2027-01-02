@@ -388,6 +388,7 @@
     "useMDNS": true,
     "jsonDeviceList": false,
     "useConfiguredNames": false,
+    "devicesAsChannels": false,
     "useMesh": true,
     "useDeviceLog": false,
     "updateUnchanged": false,

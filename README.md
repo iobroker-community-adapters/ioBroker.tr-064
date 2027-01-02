@@ -70,6 +70,8 @@ The option "Show the access point of the devices" (on by default) reads the mesh
 
 By default `xxx` is the name of the device in the Fritz!Box, not the name in the table. Switch on "Name the objects after this table" in the tab "Devices" to get the names of the table. Then two devices with the same name in the Fritz!Box get separate objects, and the objects do not move when a device is renamed in the Fritz!Box. When you switch the option on, the objects which were created with the name of the Fritz!Box are deleted on the next start, so scripts, aliases or VIS views which use them have to be adjusted. A name which occurs twice in the table gets a number at the end (`Guest`, `Guest_2`).
 
+By default the object `devices.xxx` has a value too, the same as `devices.xxx.active`, because existing scripts read it. A state with other states below it is reported by the system health of admin (`stateWithChildren`). Switch on "Device objects as channels" in the tab "Devices" to avoid this: `devices.xxx` is then a channel without a value, the online state is only in `devices.xxx.active`. Existing objects are converted on the next start. Scripts, aliases and VIS views which read `devices.xxx` directly have to be changed to `devices.xxx.active`, and a recording (history, sql, influxdb) of `devices.xxx` ends - switch it on for `devices.xxx.active` instead. When you switch the option off again, the objects become states with a value again, but the settings of the recording do not come back.
+
 A smartphone with a private Wi-Fi address has another MAC address in every Wi-Fi, e.g. in the guest Wi-Fi. Enter all its addresses in the column MAC, separated by commas: the device is present as soon as one of them is active, and `lastMAC-address` shows which one. A rotating private address (iOS 18: "Rotating") changes regularly and cannot be watched this way.
 
 You can also switch on the option "Use mDNS to discover new devices". If mDNS is used, the adapter does not need to poll the Fritz!Box, and it detects changes faster.
@@ -268,6 +270,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 - (copilot) Adapter requires node.js >= 22.22.2 now
 * (@GermanBluefox) The states `devices.<name>.active` and `present` (persons, groups, guests and unknown devices) have the role `sensor.presence`, so they are detected as presence sensors. Existing objects get it on the next start
 * (@Apollon77) Revised all texts and the translations
+* (GermanBluefox) Added the option "Device objects as channels" in the tab "Devices": the objects `devices.<name>` are channels without a value, the online state is only in `devices.<name>.active`. It is off by default (#838)
 
 ### 5.7.0 (2026-12-19)
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
