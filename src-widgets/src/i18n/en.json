@@ -107,7 +107,7 @@
     "event": "Event",
     "duration_minutes": "Duration (min)",
     "arrived": "Arrived",
-    "departed": "Left",
+    "departed": "Departed",
     "present_today": "Present today",
     "absent_today": "Away today",
     "devices": "Devices",
