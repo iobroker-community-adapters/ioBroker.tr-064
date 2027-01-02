@@ -66,7 +66,10 @@ declare module 'tr-O64' {
     }
 }
 
-/** The device class of `tr-O64` - only needed to guard the reading of the service descriptions */
+/**
+ * The device class of `tr-O64` - only needed to guard the reading of the service descriptions and to
+ * isolate the authentication state of the requests
+ */
 declare module 'tr-O64/lib/Device' {
     import type { Service } from 'tr-O64';
 
@@ -79,8 +82,44 @@ declare module 'tr-O64/lib/Device' {
         SCPDURL: string;
     }
 
+    /** Authentication state of a device, shared by all its requests */
+    export interface DeviceAuth {
+        /** User name, not set without a login (e.g. the IGD device) */
+        uid?: string | null;
+        pwd?: string | null;
+        /** Last nonce of the box */
+        sn?: string | null;
+        realm?: string | null;
+        /** Digest of user, password, realm and nonce */
+        auth?: string | null;
+        /** Number of challenges since the last accepted request */
+        chCount: number;
+    }
+
     export class Device {
+        _auth: DeviceAuth;
         /** Reads the description (SCPD) of one service. `callback` is only called if it could be read */
         _addService(serviceData: ServiceInfo, callback: (err: Error | null, service: Service) => void): void;
+        _calcAuthDigest(uid: string, pwd: string, realm: string, sn: string): string;
+    }
+}
+
+/** The service class of `tr-O64` - only needed to isolate the authentication state of the requests */
+declare module 'tr-O64/lib/Service' {
+    import type { ActionArguments, ActionCallback } from 'tr-O64';
+    import type { Device } from 'tr-O64/lib/Device';
+
+    export class Service {
+        /** Sends one SOAP request. After a challenge of the box it calls itself again with the same arguments */
+        _sendSOAPActionRequest(
+            device: Device,
+            url: string,
+            serviceType: string,
+            action: string,
+            inArguments: string[],
+            outArguments: string[],
+            vars: ActionArguments,
+            callback: ActionCallback,
+        ): void;
     }
 }

@@ -14,6 +14,7 @@ import { Device as TR064DeviceClass } from 'tr-O64/lib/Device';
 import { refresh, ROOT as CALLLIST_ROOT } from './calllist';
 import { getJson, getProp, getXml, isOn, normalizeMac, parseXml, safeFunction, splitMacs } from './utils';
 import type { MeshList } from './mesh';
+import { isolateRequestAuth } from './soapAuth';
 import { CHANNEL_STATES, STATES } from './states';
 import type {
     DeviceConfigEntry,
@@ -75,6 +76,7 @@ function guardServiceDescriptions(): void {
 }
 
 guardServiceDescriptions();
+isolateRequestAuth();
 
 /** The actions of one WLAN configuration service */
 interface WlanFunctions {
