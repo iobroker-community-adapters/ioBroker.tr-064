@@ -38,6 +38,7 @@ There is deliberately **no `prepare` script** — `npm ci`/`npm install` does no
 | --- | --- |
 | `src/main.ts` | the adapter class `Tr064Adapter extends utils.Adapter` and the whole orchestration |
 | `src/lib/tr064.ts` | `TR064Client` - everything that talks to the box over SOAP |
+| `src/lib/soapAuth.ts` | `isolateRequestAuth()` - patches `tr-O64` so that every SOAP request has its own authentication state |
 | `src/lib/devices.ts` | `Devices` / `CDevice` - the object and state cache |
 | `src/lib/calllist.ts` | call lists, their HTML template and the XML import |
 | `src/lib/callmonitor.ts` | TCP client for port 1012 |
@@ -80,6 +81,7 @@ The GUI projects use different hosts: admin and vis-2 share React/MUI through mo
 - `initWLANs()` maps the `WLANConfiguration:<n>` services: `1` is 2.4 GHz, `2` is 5 GHz, the **last** one is always the guest WLAN (AVM: "one more service is listed" for the guest access point). A third physical access point is a second 5 GHz (FRITZ!Box 4060) or a 6 GHz one (5690 Pro); `NewX_AVM-DE_FrequencyBand` of its `GetInfo` (`5000`/`6000`) decides between `wlan52` and `wlan60`, a firmware without that argument gets `wlan52`. A band the box does not have is `undefined` and its states are not created. Never hard-code `:3` as guest WLAN (issues #726, #667).
 - The external IP addresses come from a second device (`initIGDDevice`), which is initialized asynchronously. Directly after `init()` those actions may still be missing.
 - `initTR064Device()` of `tr-O64` calls back only when the description (SCPD) of **every** service arrived; for a description which the box does not deliver it neither calls back nor reports an error (FRITZ!OS 8.24 Labor: `x_speedtestSCPD.xml`, issue #653). `guardServiceDescriptions()` in `src/lib/tr064.ts` therefore patches `Device.prototype._addService` with `SCPD_TIMEOUT`: such a service becomes an empty service with `meta.unavailable` and is logged. `connect()` additionally limits the whole `init()` to `INIT_TIMEOUT`.
+- `tr-O64` keeps nonce, digest and challenge counter (`chCount`) once per device, so parallel requests pushed the counter over its limit and failed with "Credentials incorrect" although the login was correct (issue #836). `isolateRequestAuth()` in `src/lib/soapAuth.ts` therefore patches `Service.prototype._sendSOAPActionRequest`: every request gets a view of the device with its own `_auth`, and only nonce, realm and digest go back to the device. The library repeats a challenged request through the same (patched) function, so a view must be recognized and passed on unchanged - a new view would reset `chCount` every time and a wrong password would loop forever. If the box accepts only its newest nonce, parallel requests can still invalidate each other's nonce; then they would have to be sent one after the other.
 - The library works with callbacks, not promises. Answers which never arrive are caught by `CallbackTimers.wrap()` (`src/lib/utils.ts`); the timers are stopped on unload.
 
 ### Objects and states: `src/lib/devices.ts`

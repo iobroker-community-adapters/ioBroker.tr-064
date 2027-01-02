@@ -268,6 +268,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 - (copilot) Adapter requires node.js >= 22.22.2 now
 * (@GermanBluefox) The states `devices.<name>.active` and `present` (persons, groups, guests and unknown devices) have the role `sensor.presence`, so they are detected as presence sensors. Existing objects get it on the next start
 * (@Apollon77) Revised all texts and the translations
+* (@GermanBluefox) Fixed: parallel requests to the FRITZ!Box caused sporadic "Credentials incorrect" errors although the login was correct (#836)
 
 ### 5.7.0 (2026-12-19)
 * (@GermanBluefox) Added: state presence.presentNamesAll with the present persons and the active guest devices (#828)
