@@ -297,7 +297,7 @@ If you switch from the adapter tr-064-community, you can copy the complete devic
 The MIT License (MIT)
 
 
-Copyright (c) 2023-2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2023-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2015-2023 soef <soef@gmx.net>, ioBroker-Community-Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
